@@ -145,6 +145,12 @@
     HibernateDelaySec = "12h";
   };
 
+  # Make the hibernation image as small as possible. With the default (2/5 of
+  # RAM) the kernel leaves too little free memory, and amdgpu then needs more
+  # while saving VRAM, so creating the image fails with "Not enough free
+  # memory". A smaller image pushes more to swap first and leaves headroom.
+  systemd.tmpfiles.settings.hibernate."/sys/power/image_size".w.argument = "0";
+
   # Per-user services (syncthing, polkit agent, onedrive, vicinae, noctalia,
   # hypridle, udiskie) live in home/services.nix — they need the user's
   # session and keyring.
