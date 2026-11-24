@@ -25,24 +25,6 @@ let
 in
 {
   systemd.user.services = {
-    # ── Vicinae launcher daemon ───────────────────────────────────────────
-    # Runs in server mode so the UI appears instantly when triggered.
-    vicinae = {
-      Unit = {
-        Description = "Vicinae launcher daemon";
-        PartOf = [ "graphical-session.target" ];
-        After = [ "graphical-session.target" ];
-      };
-      Service = {
-        ExecStart = "${config.programs.vicinae.package}/bin/vicinae server";
-        Restart = "on-failure";
-        RestartSec = 2;
-      };
-      Install = {
-        WantedBy = [ "graphical-session.target" ];
-      };
-    };
-
     # TODO: niriswitcher is not in nixpkgs — uncomment once packaged or use overlay
     # niriswitcher = {
     #   Unit = {
