@@ -20,7 +20,7 @@
 # A few things here are specific to the laptop — fingerprint reader, graphics
 # tablet, ollama. nomad.nix switches those off with `lib.mkForce` rather than
 # them being moved out.
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
   # ── Locale & timezone ───────────────────────────────────────────────────
@@ -391,8 +391,18 @@
   # PipeWire replaces both PulseAudio and JACK. The compatibility layers below
   # mean apps written for either still work.
   services.pulseaudio.enable = false;  # disable PulseAudio (PipeWire replaces it)
-  services.pipewire = {
+  services.pipewire = let
+    # PipeWire and WirePlumber from the pinned nixpkgs-pipewire input (see
+    # flake.nix). Both must come from it: WirePlumber loads the Bluetooth
+    # plugin from the PipeWire it was built against.
+    pinned = import inputs.nixpkgs-pipewire {
+      inherit (pkgs) config;
+      inherit (pkgs.stdenv.hostPlatform) system;
+    };
+  in {
     enable = true;
+    package = pinned.pipewire;
+    wireplumber.package = pinned.wireplumber;
     alsa.enable = true;
     alsa.support32Bit = true;  # for 32-bit apps/games
     pulse.enable = true;       # PulseAudio compatibility layer

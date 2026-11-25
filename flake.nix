@@ -43,6 +43,12 @@
     # Drop once NixOS/nixpkgs#569006 (revive Firefox 140 for zotero) lands.
     nixpkgs-zotero.url = "github:NixOS/nixpkgs/7a0f122f5090cf4c2ade2a13a0e229d4e19ba71f";
 
+    # Pinned nixpkgs used *only* for PipeWire and WirePlumber. PipeWire 1.6.11
+    # sends nothing to Bluetooth headsets in call mode (HFP): the mic works but
+    # the earbuds stay silent. 1.6.9 from this revision works, and its build is
+    # already in our /nix/store. Drop once a newer PipeWire fixes it.
+    nixpkgs-pipewire.url = "github:NixOS/nixpkgs/1d060086d60cb76a40cf37109f979d88a5bd6396";
+
     # Hardware-specific tweaks (kernel params, firmware, power) for well-known
     # laptop/desktop models. Provides a NixOS module for our ThinkPad.
     nixos-hardware.url = "github:NixOS/nixos-hardware";
