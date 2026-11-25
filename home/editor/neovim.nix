@@ -18,7 +18,7 @@
 {
   # nvf's own Home Manager module, from the flake input.
   imports = [
-    inputs.nvf.homeManagerModules.default
+    inputs.nvf.homeModules.default
   ];
 
   programs.nvf = {
