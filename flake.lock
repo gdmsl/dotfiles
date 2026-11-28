@@ -70,11 +70,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795197964,
-        "narHash": "sha256-OmMfZxiWWfYUPIHj8qQ2yoxKyRRxG6eNDLMmhyb9jhk=",
+        "lastModified": 1795823235,
+        "narHash": "sha256-5vFsLrvtS1ssxI+XLT6QWObCguH4WcPuzT8NcX3ms/w=",
         "ref": "main",
-        "rev": "1086ca71aaf9d3b0fafb072625fb947562c6824b",
-        "revCount": 6,
+        "rev": "2fd40f330917b68f861b076536c976d8dbf51012",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://forgejo@vestara:2222/gdmsl/ciel.git"
       },
