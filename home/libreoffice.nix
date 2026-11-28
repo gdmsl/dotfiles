@@ -28,6 +28,17 @@ let
   # Records which .oxt is installed. ~/.local/state is where state that's
   # neither config nor cache belongs.
   stateFile = "${config.xdg.stateHome}/texmaths/installed-oxt";
+
+  # OnlyOffice settings we pin. The rest of the file is OnlyOffice's own
+  # runtime state (window positions, recent folders, printer), so it stays
+  # mutable and out of the repo; only these keys are rewritten on activation.
+  onlyofficeConf = "${config.xdg.configHome}/onlyoffice/DesktopEditors.conf";
+  onlyofficeSettings = {
+    # Without this, OnlyOffice draws its own title bar inside a transparent
+    # shadow margin, and niri's focus ring fills that margin as a thick band.
+    # niri draws no title bar for X11 windows, so the window simply has none.
+    titlebar = "system";
+  };
 in
 {
   home.packages = with pkgs; [
@@ -84,6 +95,31 @@ in
         else
           echo "Would install TexMaths from $desired"
         fi
+      fi
+    '';
+
+  # Sets each key in onlyofficeSettings in the [General] section of
+  # DesktopEditors.conf, adding the key, section or file when missing.
+  home.activation.onlyofficeSettings =
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      conf="${onlyofficeConf}"
+      # OnlyOffice writes the whole file back when it quits, which would undo
+      # the edit, so leave it alone while it runs; the next activation applies it.
+      if ${pkgs.procps}/bin/pgrep -u "$USER" -x DesktopEditors >/dev/null; then
+        echo "OnlyOffice is running; its settings apply on the next activation."
+      elif [ -n "$DRY_RUN_CMD" ]; then
+        echo "Would set OnlyOffice settings in $conf"
+      else
+        mkdir -p "$(dirname "$conf")"
+        [ -e "$conf" ] || printf '[General]\n' > "$conf"
+        grep -qx '\[General\]' "$conf" || printf '\n[General]\n' >> "$conf"
+        ${lib.concatStrings (lib.mapAttrsToList (key: value: ''
+          if grep -q '^${key}=' "$conf"; then
+            sed -i 's|^${key}=.*|${key}=${value}|' "$conf"
+          else
+            sed -i '/^\[General\]$/a ${key}=${value}' "$conf"
+          fi
+        '') onlyofficeSettings)}
       fi
     '';
 }
