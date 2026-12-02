@@ -17,14 +17,13 @@
 # hand-written copies of those files in raw/ anymore.
 #
 # A caveat worth knowing: Kvantum and qt6ct only style Qt *Widgets* apps. Qt
-# Quick / QML apps draw themselves and ignore both — hyprfm is one, and gets its
-# own matching theme in hyprfm.nix.
+# Quick / QML apps draw themselves and ignore both.
 
 { pkgs, ... }:
 
 let
   # ── Tokyo Night ───────────────────────────────────────────────────────────
-  # The same palette noctalia uses, so the shell, the Qt apps and hyprfm all
+  # The same palette noctalia uses, so the shell, and the Qt apps
   # land on the same colours.
   tn = {
     bg        = "1a1b26";  # window

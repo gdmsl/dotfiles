@@ -159,23 +159,6 @@
         "type": "github"
       }
     },
-    "ghostty": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793041700,
-        "narHash": "sha256-MKIh9UZujaeh1nDaMjX1l2Dgm98yVZC4rzhioFpWIDI=",
-        "owner": "ghostty-org",
-        "repo": "ghostty",
-        "rev": "da5936c2287cd7f466acdad3cc000de5ce35ccaa",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ghostty-org",
-        "repo": "ghostty",
-        "rev": "da5936c2287cd7f466acdad3cc000de5ce35ccaa",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -217,26 +200,23 @@
         "url": "ssh://forgejo@vestara:2222/gdmsl/hub.git"
       }
     },
-    "hyprfm": {
+    "luciole": {
       "inputs": {
-        "ghostty": "ghostty",
         "nixpkgs": [
           "nixpkgs"
-        ],
-        "quill": "quill",
-        "quill-icons": "quill-icons"
+        ]
       },
       "locked": {
-        "lastModified": 1794924416,
-        "narHash": "sha256-48eqbeTZezimCIHypG5Cp19Hlz4w5R0VpwELo2V5z5U=",
-        "owner": "soyeb-jim285",
-        "repo": "hyprfm",
-        "rev": "21dcdc35bcac0b3b98eb5e547dc5344b6afed973",
+        "lastModified": 1796178181,
+        "narHash": "sha256-9NXsGQ6hqxlLcz931Dxh+2/hxryDnAssP6BaKGwuU3c=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "beb2c5449492bc6df0f36bccae3a3d4a2aa8312e",
         "type": "github"
       },
       "original": {
-        "owner": "soyeb-jim285",
-        "repo": "hyprfm",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
         "type": "github"
       }
     },
@@ -457,40 +437,6 @@
         "type": "github"
       }
     },
-    "quill": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794832329,
-        "narHash": "sha256-YY90xqxrWGFwJwskNdYj6aG0sCvQcoy923h/WP9Id50=",
-        "owner": "soyeb-jim285",
-        "repo": "quill",
-        "rev": "e1c72888099afd2a1e88efa02c17e8b281c0f402",
-        "type": "github"
-      },
-      "original": {
-        "owner": "soyeb-jim285",
-        "repo": "quill",
-        "rev": "e1c72888099afd2a1e88efa02c17e8b281c0f402",
-        "type": "github"
-      }
-    },
-    "quill-icons": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1787955508,
-        "narHash": "sha256-NFUw1NlCAh48O7rpHyjU33C3DAhhSaGFDjLzi3DKJEk=",
-        "owner": "soyeb-jim285",
-        "repo": "quill-icons",
-        "rev": "69b653672ece8652cfef52c1c228abe9e2c4fce0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "soyeb-jim285",
-        "repo": "quill-icons",
-        "rev": "69b653672ece8652cfef52c1c228abe9e2c4fce0",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "anyrun": "anyrun",
@@ -499,7 +445,7 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "hub": "hub",
-        "hyprfm": "hyprfm",
+        "luciole": "luciole",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-logseq": "nixpkgs-logseq",

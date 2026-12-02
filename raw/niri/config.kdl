@@ -628,7 +628,7 @@ binds {
     // File managers. Mod+X is the terminal one; Mod+Shift+X the GUI one, which
     // is also the inode/directory handler set in home/xdg.nix.
     Mod+X repeat=false { spawn "kitty" "-e" "yazi" ; }
-    Mod+Shift+X repeat=false { spawn "hyprfm" ; }
+    Mod+Shift+X repeat=false { spawn "luciole" ; }
 
     // Editor, in its own window rather than inside a terminal.
     Mod+E repeat=false { spawn "neovide" ; }

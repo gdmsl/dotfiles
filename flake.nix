@@ -118,28 +118,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # hyprfm: a Qt6/QML file manager. Not packaged in nixpkgs, but upstream
-    # ships its own flake, so the package comes from there rather than being
-    # re-derived here. `follows = "nixpkgs"` keeps it on our nixpkgs instead of
-    # pulling a second Qt6 closure; upstream tracks nixos-unstable too, so the
-    # two agree.
-    hyprfm = {
-      url = "github:soyeb-jim285/hyprfm";
+    # luciole: Noctalia's Wayland file manager. Upstream ships the package and
+    # a Home Manager module; see home/desktop/luciole.nix.
+    luciole = {
+      url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
-
-      # Upstream keeps its icon set in a git submodule (src/qml/icons) *and*
-      # mirrors it as a flake input. Nix never checks out submodules, so only
-      # the flake input matters — and at rev c0287fe upstream bumped the
-      # submodule to 69b6536 without bumping the input, which still points at
-      # an older commit missing IconColumns3.qml. CMakeLists.txt lists that
-      # file, so the build dies at configure time.
-      #
-      # Pin the input to the commit the submodule actually references. Drop
-      # this override once upstream re-syncs the two.
-      inputs.quill-icons = {
-        url = "github:soyeb-jim285/quill-icons/69b653672ece8652cfef52c1c228abe9e2c4fce0";
-        flake = false;
-      };
     };
   };
 

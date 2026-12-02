@@ -21,10 +21,6 @@ let
   # flake exposes for a single main package.
   bimbumbam = inputs.bimbumbam.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # Also from a flake input, for the same reason: hyprfm isn't in nixpkgs, but
-  # upstream maintains a flake, so there's no derivation to keep up to date here.
-  hyprfm = inputs.hyprfm.packages.${pkgs.stdenv.hostPlatform.system}.hyprfm;
-
   # Pinned to an older nixpkgs (the nixpkgs-logseq input): on current nixpkgs
   # it isn't cached and building from source hangs. Reusing `pkgs.config` keeps
   # the unfree and insecure allowances from applying. This shadows pkgs.logseq
@@ -86,10 +82,8 @@ in
     (glances.overridePythonAttrs { doCheck = false; })
     direnv        # auto-load env vars when entering a directory
     jq            # JSON processor (query, filter, transform)
-    ffmpeg        # audio/video transcoding; also what hyprfm uses for video
-                  # thumbnails — upstream leaves it out of its own wrapper on
-                  # size grounds and picks whichever is on PATH
-    exiftool      # read/write media metadata; backs hyprfm's metadata panel
+    ffmpeg        # audio/video transcoding
+    exiftool      # read/write media metadata
     sox           # audio CLI toolkit: `rec -V out.wav` records the mic with a
                   # live level meter (Ctrl-C stops); `play` and `sox` convert,
                   # trim and apply effects. Talks to PipeWire via its Pulse layer.
@@ -141,7 +135,6 @@ in
     bimbumbam        # fullscreen Wayland keyboard-basher (toddler-proof mode)
     fastfetch        # system info display (like neofetch, but fast)
     mpv              # media player
-    hyprfm           # Qt6/QML file manager — the default for directories
     nautilus         # GNOME file manager; kept as the fallback, and what
                      # GTK apps' own "open containing folder" tends to reach for
     gnome-text-editor # GNOME text editor (GTK4/Adwaita)
