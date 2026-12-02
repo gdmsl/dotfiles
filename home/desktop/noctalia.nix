@@ -38,6 +38,13 @@
       # Dots for inactive workspaces, a full pill only for the active one, so
       # many named workspaces still fit on one bar. SUPER+A lists them by name.
       widget.workspaces.style = "focus_hint";
+
+      # Writes the active palette to ~/.config/luciole/colors.toml, which
+      # Luciole picks up live (see luciole.nix).
+      theme.templates = {
+        enable_builtin_templates = true;
+        builtin_ids = [ "luciole" ];
+      };
     };
   };
 }
