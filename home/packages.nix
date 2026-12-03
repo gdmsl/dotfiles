@@ -140,6 +140,7 @@ in
     gnome-text-editor # GNOME text editor (GTK4/Adwaita)
     file-roller      # GUI archive manager (zip, tar, 7z, … — browse/extract)
     zathura          # minimal PDF/ebook viewer (vim keybindings)
+    inlyne           # Markdown viewer (GPU-rendered, live reload)
     evince           # GNOME PDF viewer
     simple-scan      # "Document Scanner": scan to PDF/PNG, multi-page
     xournalpp        # handwritten notes / PDF annotation (stylus-friendly)

@@ -16,7 +16,7 @@
 # in-app Settings screen still works: it writes settings.toml, which overrides
 # config.toml. See https://docs.noctalia.dev/luciole/configuration/ for keys.
 
-{ inputs, ... }:
+{ config, inputs, ... }:
 
 {
   imports = [ inputs.luciole.homeModules.default ];
@@ -28,4 +28,12 @@
       browser.color_scheme = "auto";
     };
   };
+
+  # Nautilus and Luciole both ship a D-Bus service for
+  # org.freedesktop.FileManager1, the interface behind "Show in folder" and
+  # "Open containing folder". A service file in ~/.local/share takes
+  # precedence over the profile ones, so this makes Luciole answer.
+  # Directories themselves open in Luciole through mimeApps in xdg.nix.
+  xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".source =
+    "${config.programs.luciole.package}/share/dbus-1/services/dev.noctalia.luciole.FileManager1.service";
 }

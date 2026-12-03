@@ -99,7 +99,6 @@
         # extension itself, which is why C++ sources and headers are two
         # separate types and Julia is `text/julia` with no `x-` prefix.
         "text/plain" = "neovide.desktop";       # .txt, and anything unrecognised but textual
-        "text/markdown" = "neovide.desktop";    # .md
         "text/julia" = "neovide.desktop";       # .jl
         "text/x-python" = "neovide.desktop";    # .py
         "text/x-csrc" = "neovide.desktop";      # .c
@@ -107,8 +106,9 @@
         "text/x-c++src" = "neovide.desktop";    # .cpp, .cxx, .cc, .c++
         "text/x-c++hdr" = "neovide.desktop";    # .hpp, .hxx, .hh
 
-        # ── PDF, files, schemes ───────────────────────────────────────
+        # ── Documents, files, schemes ─────────────────────────────────
         "application/pdf" = "org.pwmt.zathura.desktop";
+        "text/markdown" = "inlyne.desktop";      # view; edit .md with Neovide via "Open With"
         "x-scheme-handler/mailto" = "chromium.desktop";
         "x-scheme-handler/tonsite" = "org.telegram.desktop.desktop";
         "inode/directory" = "dev.noctalia.luciole.desktop";
