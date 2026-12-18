@@ -255,6 +255,13 @@
   # is allowed to autosuspend.
   boot.extraModprobeConfig = "options btusb enable_autosuspend=0";
 
+  # The portable SSD's Realtek RTL9210 enclosure (0bda:9210) times out and
+  # resets under sustained writes in UAS mode, which makes btrfs abort and go
+  # read-only. The `u` flag makes the kernel use the slower but stable
+  # usb-storage driver for it. It's in this shared module so it applies both
+  # when nomad boots from the SSD and when yara mounts it.
+  boot.kernelParams = [ "usb-storage.quirks=0bda:9210:u" ];
+
   # udev reacts to hardware appearing and disappearing. These rules land in
   # /etc/udev/rules.d/99-local.rules.
   services.udev.extraRules = ''
