@@ -7,3 +7,6 @@ third-party/*.zip
 third-party/*.tar.*
 third-party/*.iso
 result*
+
+# Local planning notes, never committed.
+SSD_PLAN.md

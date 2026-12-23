@@ -253,6 +253,36 @@
         ];
       };
 
+      # ── Always-on agent box ─────────────────────────────────────────────
+      # ThinkBook 14s Yoga that runs Claude Code sessions in tmux, reached
+      # over SSH, with its touchscreen on the wall as a read-only view.
+      # It shares ./system with yara but gets the headless home profile, so
+      # the shell and editor match without any desktop on top. See
+      # docs/shed.md.
+      #
+      # There's no nixos-hardware module for this model, so it takes the
+      # generic Intel laptop ones.
+      nixosConfigurations.shed = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          nixos-hardware.nixosModules.common-cpu-intel
+          nixos-hardware.nixosModules.common-pc-laptop
+          nixos-hardware.nixosModules.common-pc-laptop-ssd
+          ./system
+          ./system/shed.nix
+          ./system/shed-hardware.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "hm-backup";
+            home-manager.extraSpecialArgs = { inherit inputs dotfilesPath; };
+            home-manager.users.gdmsl.imports = [ ./home/tty.nix ];
+          }
+        ];
+      };
+
       # ── Standalone Home Manager ─────────────────────────────────────────
       # For use on machines where you don't control the NixOS system config
       # (e.g., a work server with Nix installed on Ubuntu).

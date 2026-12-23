@@ -16,6 +16,7 @@
 #
 #   yara  → this + ./hardware.nix                    (ThinkPad E14, AMD)
 #   nomad → this + ./nomad.nix + ./disko-nomad.nix   (portable SSD)
+#   shed  → this + ./shed.nix + ./shed-hardware.nix  (always-on agent box)
 #
 # A few things here are specific to the laptop — fingerprint reader, graphics
 # tablet, ollama. nomad.nix switches those off with `lib.mkForce` rather than
