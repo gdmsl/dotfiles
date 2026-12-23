@@ -3,7 +3,7 @@
 Drop zone for proprietary font archives and other vendor blobs that we
 can't redistribute through nixpkgs. The `.zip` / `.tar.*` / `.iso` files
 in here are gitignored (see `../.gitignore`) — only this README is
-tracked.
+tracked, along with `add-to-store.sh`.
 
 The Nix derivations in `../system/` reference these archives by sha256
 via `requireFile`, so once a file is added to the local `/nix/store`,
@@ -23,9 +23,9 @@ yourself with `nix-store --add-fixed sha256 <path>`, which copies it
 into the store under the right hash. After that, every rebuild
 (including across reboots) finds it transparently.
 
-> Note: nix store path basenames may not contain spaces. If your
-> download has spaces in the filename, copy it to `/tmp/<clean-name>`
-> first and add the copy.
+> Note: nix store path basenames may not contain spaces.
+> `add-to-store.sh` copies the archive under the name you give it, so the
+> download can keep its original filename.
 
 ---
 
@@ -49,9 +49,7 @@ yours differs, paste the new hash into `system/aptos.nix` and rebuild.
 **Install into the store:**
 
 ```bash
-cp 'third-party/Microsoft Aptos Fonts.zip' /tmp/aptos-fonts.zip
-nix-store --add-fixed sha256 /tmp/aptos-fonts.zip
-rm /tmp/aptos-fonts.zip
+third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
 sudo nixos-rebuild switch --flake .#yara
 ```
 
@@ -76,9 +74,7 @@ won't let nixpkgs redistribute. The recipe:
    `pname` to the unfree allowlist if you marked it `licenses.unfree`.
 6. **One-time store add:**
    ```bash
-   cp 'third-party/Segoe-UI-Fonts.zip' /tmp/segoe-ui-fonts.zip
-   nix-store --add-fixed sha256 /tmp/segoe-ui-fonts.zip
-   rm /tmp/segoe-ui-fonts.zip
+   third-party/add-to-store.sh third-party/Segoe-UI-Fonts.zip segoe-ui-fonts.zip
    ```
 7. **Rebuild.**
 

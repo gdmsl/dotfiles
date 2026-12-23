@@ -9,13 +9,10 @@
 #
 # One-time setup (you should only need to do this once per machine):
 #
-#   # nix store paths can't contain spaces, so copy to a clean name:
-#   cp 'third-party/Microsoft Aptos Fonts.zip' /tmp/aptos-fonts.zip
-#   nix-store --add-fixed sha256 /tmp/aptos-fonts.zip
-#   rm /tmp/aptos-fonts.zip
+#   third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
 #
 # After that, `sudo nixos-rebuild switch` builds normally. If you ever
-# garbage-collect the store object, just re-run the three commands above.
+# garbage-collect the store object, just run it again.
 
 { stdenvNoCC, lib, requireFile, unzip }:
 
@@ -29,12 +26,10 @@ stdenvNoCC.mkDerivation {
     name = "aptos-fonts.zip";
     sha256 = "6528fd120e719a9f985e94214eca6887d1653b88456916a792a630b02e95b025";
     message = ''
-      Aptos.zip is not in the Nix store yet. Run these three commands
-      from the dotfiles repo root, then retry the rebuild:
+      Aptos.zip is not in the Nix store yet. Run this from the dotfiles
+      repo root, then retry the rebuild:
 
-        cp 'third-party/Microsoft Aptos Fonts.zip' /tmp/aptos-fonts.zip
-        nix-store --add-fixed sha256 /tmp/aptos-fonts.zip
-        rm /tmp/aptos-fonts.zip
+        third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
 
       If you don't have the zip yet, see third-party/README.md for the
       download link.
