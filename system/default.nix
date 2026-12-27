@@ -85,6 +85,12 @@
   # server and opens UDP 60000–61000; the handshake still goes over SSH.
   programs.mosh.enable = true;
 
+  # ── Network diagnostics ─────────────────────────────────────────────────
+  # These need raw sockets. The modules install them with capability
+  # wrappers, so they run without sudo.
+  programs.mtr.enable = true;        # traceroute + ping per hop (try: mtr 1.1.1.1)
+  programs.bandwhich.enable = true;  # live bandwidth per process / connection
+
   # ── Tailscale (mesh VPN to homelab) ─────────────────────────────────────
   # Tailscale creates a WireGuard-based mesh network between your devices.
   # "checkReversePath = loose" is needed so return packets from Tailscale
@@ -545,6 +551,14 @@
 
     # Networking (the matching daemons are enabled below)
     tailscale
+
+    # Network diagnostics. Here so they're on root's PATH, since tcpdump and
+    # some nmap scans need root. mtr and bandwhich are enabled above.
+    tcpdump           # packet capture on the CLI (try: sudo tcpdump -i any port 53)
+    dnsutils          # dig / nslookup — DNS queries
+    doggo             # friendlier dig: colors, tables, DoH/DoT
+    termshark         # Wireshark-like TUI over tshark (try: sudo termshark -i any)
+    nmap              # host and port scanning (try: nmap -sn 192.168.1.0/24)
 
     # Used by unlock-personal, see home/personal-vault.nix
     gocryptfs
