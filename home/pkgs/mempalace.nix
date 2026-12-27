@@ -10,11 +10,14 @@
 { pkgs, lib }:
 
 let
-  # chromadb pulls in opentelemetry-instrumentation-fastapi, whose test suite
-  # fails against the fastapi in nixpkgs (span count assertions). The library
-  # itself builds and imports fine, so only its tests are skipped.
-  # shortcut: drop once the nixpkgs build passes again.
+  # The test suites of chromadb and of its dependency
+  # opentelemetry-instrumentation-fastapi fail on current nixpkgs: chromadb's
+  # because pytest-xdist crashes with pytest 9, the other on span count
+  # assertions against the newer fastapi. Both libraries build and import fine,
+  # so only their tests are skipped.
+  # shortcut: drop once the nixpkgs builds pass again.
   python3Packages = pkgs.python3Packages.overrideScope (_: prev: {
+    chromadb = prev.chromadb.overridePythonAttrs { doCheck = false; };
     opentelemetry-instrumentation-fastapi =
       prev.opentelemetry-instrumentation-fastapi.overridePythonAttrs { doCheck = false; };
   });
