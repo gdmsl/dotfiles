@@ -53,6 +53,21 @@ let
     inherit (pkgs) config;
     inherit (pkgs.stdenv.hostPlatform) system;
   }).zotero;
+
+  # hid-parser 0.1.0 pins its build backend to flit_core <4, but nixpkgs now
+  # ships flit_core 4, so the build fails. The pin is only a version cap, so
+  # relaxing it is safe.
+  # shortcut: drop once nixpkgs fixes hid-parser upstream.
+  solaar = pkgs.solaar.override {
+    python3Packages = pkgs.python3Packages.overrideScope (_: prev: {
+      hid-parser = prev.hid-parser.overridePythonAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace pyproject.toml \
+            --replace-fail "flit_core >=3.2,<4" "flit_core >=3.2"
+        '';
+      });
+    });
+  };
 in
 
 {
@@ -100,7 +115,7 @@ in
     inxi              # all-in-one hardware/system report (try: inxi -Fxxxz)
     hwinfo            # verbose hardware probe (alternative to lshw)
     dmidecode         # BIOS/SMBIOS dump — RAM slots, firmware, board info
-    nvtopPackages.amd # live GPU monitor — htop for the Radeon iGPU
+    nvtop             # live GPU monitor — htop for the Radeon iGPU
     cpufetch          # CPU info with ASCII art (uarch, AVX, cache)
 
     # ── Wayland / Desktop utilities ───────────────────────────────────────

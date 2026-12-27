@@ -48,8 +48,11 @@
       # ── Theme ────────────────────────────────────────────────────────
       theme = {
         enable = true;
-        name = "onedark";
-        style = "darker";
+        themes.onedark = {
+          enable = true;
+          setupOpts.style = "darker";
+        };
+        default = "onedark";
       };
 
       # ── LSP (Language Server Protocol) ───────────────────────────────
