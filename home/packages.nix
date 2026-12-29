@@ -47,6 +47,24 @@ let
     '';
   };
 
+  # ventoy-gui elevates with pkexec, but xwayland-satellite only admits the
+  # session user, so root's window is refused. The wrapper lets root onto the
+  # display while Ventoy runs and revokes it on exit.
+  ventoy-full-gtk = pkgs.symlinkJoin {
+    name = "ventoy-gui-xhost";
+    paths = [ pkgs.ventoy-full-gtk ];
+    postBuild = ''
+      rm $out/bin/ventoy-gui
+      cat > $out/bin/ventoy-gui <<EOF
+      #!${pkgs.runtimeShell}
+      ${pkgs.xhost}/bin/xhost +si:localuser:root >/dev/null
+      trap '${pkgs.xhost}/bin/xhost -si:localuser:root >/dev/null' EXIT
+      ${pkgs.ventoy-full-gtk}/bin/ventoy-gui "\$@"
+      EOF
+      chmod +x $out/bin/ventoy-gui
+    '';
+  };
+
   # Pinned the same way (the nixpkgs-zotero input): on current nixpkgs the
   # zotero build fails against firefox-esr 153.4. Shadows pkgs.zotero below.
   zotero = (import inputs.nixpkgs-zotero {
