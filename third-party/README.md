@@ -2,36 +2,25 @@
 
 Drop zone for proprietary font archives and other vendor blobs that we
 can't redistribute through nixpkgs. The `.zip` / `.tar.*` / `.iso` files
-in here are gitignored (see `../.gitignore`) — only this README is
-tracked, along with `add-to-store.sh`.
+in here are gitignored; only this README and `add-to-store.sh` are tracked.
 
-The Nix derivations in `../system/` reference these archives by sha256
-via `requireFile`, so once a file is added to the local `/nix/store`,
-the rebuild can find it without a path lookup. That means:
+The derivations in `../system/` find these archives with `requireFile`, which
+looks in `/nix/store` for a file with a given name and sha256 and fails with
+instructions if it's missing. So:
 
   - The archive can live anywhere; we just keep them here for tidiness.
-  - You only do the `nix-store --add-fixed` dance **once per machine**.
-  - If you garbage-collect later, re-run the same command to restore.
+  - You add it to the store **once on each machine that builds the config**,
+    with `add-to-store.sh`.
+  - If garbage collection removes it, run the same command again.
 
-## How `requireFile` works in one paragraph
-
-`requireFile` produces a fixed-output derivation whose output path is
-determined entirely by `(name, sha256)`. There is no fetch step — Nix
-just looks for `/nix/store/<hash>-<name>` and refuses to build if it's
-missing, printing a custom error message instead. You bring the file
-yourself with `nix-store --add-fixed sha256 <path>`, which copies it
-into the store under the right hash. After that, every rebuild
-(including across reboots) finds it transparently.
-
-> Note: nix store path basenames may not contain spaces.
-> `add-to-store.sh` copies the archive under the name you give it, so the
-> download can keep its original filename.
+Store paths can't contain spaces. `add-to-store.sh` copies the archive under the
+name you give it, so the download can keep its original filename.
 
 ---
 
 ## Aptos (Microsoft Office default font)
 
-Used by `system/aptos.nix`.
+Used by `system/aptos.nix`. Every NixOS host installs it.
 
 **Download:**
 
@@ -71,7 +60,8 @@ won't let nixpkgs redistribute. The recipe:
    line is usually all you need).
 5. **Wire it in** by adding `(pkgs.callPackage ./<your-font>.nix { })`
    to `fonts.packages` in `system/default.nix`. Add the package's
-   `pname` to the unfree allowlist if you marked it `licenses.unfree`.
+   `pname` to the unfree allowlist in `system/nixpkgs-config.nix` if you
+   marked it `licenses.unfree`.
 6. **One-time store add:**
    ```bash
    third-party/add-to-store.sh third-party/Segoe-UI-Fonts.zip segoe-ui-fonts.zip
@@ -91,6 +81,5 @@ won't let nixpkgs redistribute. The recipe:
 | Cascadia Code | already covered by `cascadia-code` in nixpkgs |
 | Selawik (open Segoe UI clone) | not in nixpkgs and not shipped as binaries; build from <https://github.com/microsoft/Selawik> with `fontmake` and drop the .ttfs here |
 
-If a font is *open-source from Microsoft* (Cascadia, Selawik, Aptos
-Mono variants in the official zip), nixpkgs usually has it — check
+Open-source Microsoft fonts are often in nixpkgs already: check
 `nix search nixpkgs <name>` before going down the `requireFile` path.

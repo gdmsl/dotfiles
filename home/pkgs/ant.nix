@@ -1,14 +1,14 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  pkgs/ant.nix — Anthropic's `ant` CLI for the Claude API                   ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Not in nixpkgs (there `ant` is Apache Ant), so this installs the static Go
+# Anthropic's `ant` CLI for the Claude API. Not in nixpkgs (there `ant` is
+# Apache Ant), so this installs the static Go
 # binary from the GitHub release. To update, bump `version` and take the
 # linux_amd64 hash from that release's ant_<version>_checksums.txt.
-#
-#   pkgs.callPackage ./pkgs/ant.nix { }
 
-{ stdenvNoCC, fetchurl, installShellFiles, lib }:
+{
+  stdenvNoCC,
+  fetchurl,
+  installShellFiles,
+  lib,
+}:
 
 stdenvNoCC.mkDerivation rec {
   pname = "anthropic-cli";
@@ -32,7 +32,10 @@ stdenvNoCC.mkDerivation rec {
   meta = {
     description = "Command-line client for the Claude API";
     homepage = "https://github.com/anthropics/anthropic-cli";
-    license = with lib.licenses; [ asl20 mit ];
+    license = with lib.licenses; [
+      asl20
+      mit
+    ];
     platforms = [ "x86_64-linux" ];
     mainProgram = "ant";
   };

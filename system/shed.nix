@@ -1,6 +1,4 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  shed.nix — Host config for the shed (ThinkBook 14s Yoga)                   ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
+# Host config for the shed (ThinkBook 14s Yoga).
 #
 # An always-on box for long-running Claude Code sessions. You work on it over
 # SSH; its own touchscreen hangs on the wall and only shows what's going on.
@@ -13,10 +11,14 @@
 #   - It never sleeps, and the lid and power button do nothing.
 #
 # Disks and boot drivers are in ./shed-hardware.nix. system/default.nix is
-# shared with yara and nomad; what doesn't fit here is switched off at the
-# bottom, the same way nomad.nix does it.
+# shared with yara and nomad; what doesn't fit here is overridden with mkForce.
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   # The same zellij as the user's, so client and server always speak the same
@@ -51,7 +53,10 @@ in
         ExecStart = "${zellij} attach --create-background work options --show-release-notes false --show-startup-tips false";
         ExecStop = "-${zellij} kill-session work";
         # Panes inherit these, and a service has no terminal to get them from.
-        Environment = [ "TERM=xterm-256color" "COLORTERM=truecolor" ];
+        Environment = [
+          "TERM=xterm-256color"
+          "COLORTERM=truecolor"
+        ];
         # Closing the last pane ends the server; start a fresh "work" session.
         Restart = "always";
       };
@@ -94,6 +99,9 @@ in
     hybrid-sleep.enable = false;
   };
 
+  # Prevents thermal throttling. Intel-only: it exits at once on yara's AMD CPU.
+  services.thermald.enable = true;
+
   # Always on the charger, so hold the battery at ~60% to keep it from
   # wearing out or swelling. Ideapad-family firmware calls this conservation
   # mode; the glob matches whatever ACPI id the driver bound to.
@@ -101,12 +109,7 @@ in
     "w /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode - - - - 1"
   ];
 
-  # ── Turning off what doesn't belong here ────────────────────────────────
-  # Fingerprint reader and local LLMs are yara's.
-  services.fprintd.enable = lib.mkForce false;
-  services.ollama.enable = lib.mkForce false;
-
-  # Set to the release this was installed with, overriding the shared value.
-  # It picks defaults for stateful services; leave it alone once installed.
-  system.stateVersion = lib.mkForce "26.11";
+  # Picks defaults for stateful services. Leave it at the release this was
+  # installed with.
+  system.stateVersion = "26.11";
 }

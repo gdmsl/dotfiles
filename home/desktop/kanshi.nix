@@ -1,18 +1,9 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  kanshi.nix — Automatic display profile switching                          ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Applies a display layout when monitors come and go — internal panel alone,
-# versus a docked arrangement with an external screen.
-#
-# Profiles are in raw/kanshi/config.
+# Switches the display layout when monitors come and go. Runs as a user service.
 
-{ pkgs, ... }:
+{ ... }:
 
 {
-  services.kanshi = {
-    enable = true;  # runs as a systemd user service
-  };
+  services.kanshi.enable = true;
 
   xdg.configFile."kanshi/config".source = ../../raw/kanshi/config;
 }

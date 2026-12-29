@@ -1,15 +1,9 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  nomad.nix — Host config for the portable SSD                               ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# The counterpart to hardware.nix. That file describes one known laptop; this
-# one has to boot on machines it's never seen, so everything here avoids
-# assuming anything about the hardware.
+# Host config for the portable SSD. It has to boot on machines it's never seen,
+# so nothing here assumes anything about the hardware.
 #
 # Disk layout lives in ./disko-nomad.nix — partitions, LUKS and all the
 # `fileSystems` entries. Don't add mount config here.
-
-{ config, lib, pkgs, ... }:
+{ lib, ... }:
 
 {
   networking.hostName = "nomad";
@@ -71,14 +65,17 @@
 
   # Both KVM modules: one matches the host CPU, the other fails to load and
   # logs a line. Harmless, and it means virtualisation works either way.
-  boot.kernelModules = [ "kvm-intel" "kvm-amd" ];
+  boot.kernelModules = [
+    "kvm-intel"
+    "kvm-amd"
+  ];
 
   # ── Firmware and CPU ────────────────────────────────────────────────────
   # This pulls in linux-firmware, which covers most Wi-Fi and GPU hardware.
   #
   # Not enableAllFirmware: that only adds Broadcom Bluetooth, legacy b43 Wi-Fi,
   # an Xbox dongle and FaceTime HD — all unfree, so each would need adding to
-  # the allowUnfreePredicate lists. Add one by name if a machine needs it.
+  # nixpkgs-config.nix. Add one by name if a machine needs it.
   hardware.enableRedistributableFirmware = true;
 
   # Both vendors, since the CPU isn't known ahead of time.
@@ -96,7 +93,6 @@
   # and a hibernation image from one machine is useless on the next. That's
   # also why there's no boot.resumeDevice.
   zramSwap.enable = true;
-  swapDevices = [ ];
 
   # Weekly TRIM. Needs allowDiscards on the containers (disko-nomad.nix) and
   # the udev rule in default.nix that enables discard on the USB bridge.
@@ -127,25 +123,10 @@
     carry /dev/disk/by-partlabel/disk-nomad-carry /etc/secrets/carry.key luks,discard,nofail
   '';
 
-  # ── Turning off what belongs to the laptop ──────────────────────────────
-  # system/default.nix is shared with yara and still enables a few things tied
-  # to that hardware. Switch them off here rather than editing the shared file.
-
-  # No fingerprint reader.
-  services.fprintd.enable = lib.mkForce false;
-
-  # ollama drags in the ROCm stack: a lot of disk space for a GPU that may not
-  # be there.
-  services.ollama.enable = lib.mkForce false;
-
-  # thermald is Intel-only and fails on AMD. power-profiles-daemon, also in
-  # the shared config, works on both and stays on.
-  services.thermald.enable = lib.mkForce false;
-
-  # Accelerometer and ambient light sensor — laptop hardware.
+  # Accelerometer and ambient light sensor, which most hosts won't have.
   hardware.sensor.iio.enable = lib.mkForce false;
 
-  # Set to the release this was installed with, overriding the shared value.
-  # It picks defaults for stateful services; leave it alone once installed.
-  system.stateVersion = lib.mkForce "26.11";
+  # Picks defaults for stateful services. Leave it at the release this was
+  # installed with.
+  system.stateVersion = "26.11";
 }

@@ -1,12 +1,13 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  shed-hardware.nix — Hardware-specific configuration for shed              ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
 # Boot loader, disk encryption, filesystems, swap and the kernel modules this
 # laptop needs, from `nixos-generate-config`. The UUIDs identify this machine's
 # partitions and change if it's reinstalled.
 
-{ config, lib, pkgs, modulesPath, ... }:
+{
+  config,
+  lib,
+  modulesPath,
+  ...
+}:
 
 {
   imports = [
@@ -14,9 +15,17 @@
   ];
 
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10; # keeps /boot from filling up
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "thunderbolt" "usb_storage" "sd_mod" "rtsx_pci_sdmmc" ];
+  boot.initrd.availableKernelModules = [
+    "nvme"
+    "xhci_pci"
+    "thunderbolt"
+    "usb_storage"
+    "sd_mod"
+    "rtsx_pci_sdmmc"
+  ];
   boot.kernelModules = [ "kvm-intel" ];
 
   boot.initrd.luks.devices."luks-f336995d-c474-47fa-a699-7fed46f85cdb".device =
@@ -30,7 +39,10 @@
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/85A7-5535";
     fsType = "vfat";
-    options = [ "fmask=0077" "dmask=0077" ];
+    options = [
+      "fmask=0077"
+      "dmask=0077"
+    ];
   };
 
   # nixos-generate-config leaves this one out: it only lists the LUKS devices

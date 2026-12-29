@@ -6,7 +6,7 @@ mode and hung on the wall, shows the sessions but takes no input.
 
 Host config is in `system/shed.nix`, disks and boot drivers in
 `system/shed-hardware.nix`. The user environment is the headless profile,
-`home/tty.nix`.
+`home/tty.nix`, plus the SSH client config in `home/ssh.nix`.
 
 ## Working on it
 
@@ -33,7 +33,8 @@ Ctrl+Alt+F2 gives a local login if you need one.
    keyboard off (`libinput debug-events` shows a switch event).
 2. Install NixOS with the graphical installer, with disk encryption and swap
    turned on, and reboot into it.
-3. Clone this repo to `~/dotfiles` and update the UUIDs in
+3. Clone this repo to `~/dotfiles` (`nix-shell -p git` provides git on the
+   fresh system) and update the UUIDs in
    `system/shed-hardware.nix` from `nixos-generate-config --show-hardware-config`.
    That output leaves out the LUKS device behind swap; the installer writes it to
    `/etc/nixos/configuration.nix`.

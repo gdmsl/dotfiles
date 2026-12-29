@@ -2,8 +2,9 @@
 
 The main machine: ThinkPad E14 Gen 7 (AMD), full desktop, encrypted root.
 
-Hardware config is in `system/hardware.nix`; everything shared with the portable
-SSD is in `system/default.nix`.
+Host and hardware config is in `system/hardware.nix`; what all hosts share is in
+`system/default.nix`. The user environment is `home/default.nix` plus
+`home/mail.nix` and `home/ciel.nix`.
 
 ## Everyday use
 
@@ -32,36 +33,37 @@ leaves the machine unable to start.
 
 ## The encrypted vault
 
-`~/Personal` is a gocryptfs directory holding documents, pictures and the
-personal AI CLI configs. It isn't mounted at login:
+`~/Personal` is a gocryptfs vault (`~/.personal-encrypted`) holding documents,
+pictures, personal keys and the personal AI CLI configs. It isn't mounted at login:
 
 ```bash
-unlock-personal      # mount it and start Syncthing
+unlock-personal      # mount it, start Syncthing, reload the SSH agent
 lock-personal        # stop Syncthing and the rbwp agent, and unmount
 ```
 
-Quite a few things depend on it being mounted — XDG Documents and Pictures point
-inside it, Syncthing won't start without it, and the `-personal` wrappers refuse
-to run rather than write an unencrypted config into the empty mountpoint.
+Quite a few things depend on it being mounted. XDG Documents and Pictures point
+inside it, Syncthing and ciel only run while it is mounted, personal mail syncs
+only then, and `rbwp`, `fj` and the `-personal` wrappers refuse to run rather
+than write unencrypted files into the empty mountpoint.
 
-The `-personal` commands (`claude-personal`, `codex-personal`,
-`gemini-personal`, and a Firefox launcher) use accounts and history kept in the
-vault, entirely separate from the plain `claude` / `codex` / `gemini`.
+`claude-personal`, `codex-personal`, `ant-personal`, `antigravity-personal` and
+the "Firefox Personal" launcher keep their accounts and history in the vault,
+separate from `claude`, `codex`, `ant`, `agy` and the normal Firefox.
 
 ## After a fresh install
 
-Things that need doing once, by hand.
+Things that need doing once, by hand. The rebuild itself needs SSH access to the
+homelab Forgejo for the `hub` and `ciel` inputs.
 
-**The Aptos font** isn't redistributable, so Nix can't fetch it. The first
-rebuild fails and prints these commands:
+**The Aptos font** isn't redistributable, so Nix can't fetch it. Put the zip in
+`third-party/` (see [its README](../third-party/README.md)) and add it to the
+store:
 
 ```bash
-cp 'third-party/Microsoft Aptos Fonts.zip' /tmp/aptos-fonts.zip
-nix-store --add-fixed sha256 /tmp/aptos-fonts.zip
-rm /tmp/aptos-fonts.zip
+third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
 ```
 
-This is also what happens if garbage collection ever removes it.
+This is also needed if garbage collection ever removes it.
 
 **Fingerprint reader:**
 
@@ -75,7 +77,8 @@ support, so there the sensor and password field work at the same time.
 
 **Graphics tablet:** plug it in, run `otd-gui`, set the display and area on the
 Output tab and the buttons on Bindings, then save presets (Presets → Save As)
-named e.g. `laptop` and `external`. `Mod+Alt+T` switches between them. `otd
+named e.g. `laptop` and `external`. `Mod+Alt+T` (niri) or `tablet-preset`
+switches between them. `otd
 detect` confirms the tablet is seen.
 
 **Password store:**
@@ -84,6 +87,18 @@ detect` confirms the tablet is seen.
 gpg --full-generate-key
 pass init <key-id>
 ```
+
+**VPNs and accounts:**
+
+```bash
+sudo tailscale up
+netbird up                  # company VPN
+rbw login && rbw sync       # work vault
+rbwp login && rbwp sync     # personal vault: unlock ~/Personal first, on the LAN
+```
+
+SSH keys and host entries are in [ssh.md](ssh.md). Mail has its own one-time
+setup, described at the top of [`home/mail.nix`](../home/mail.nix).
 
 ## Hardware notes
 
@@ -104,8 +119,8 @@ re-enumerate on resume and the encrypted containers won't survive it cleanly.
 
 ## When something's wrong
 
-See the troubleshooting section in the top-level README — that covers the
-recurring Nix errors, user services and Home Manager activation.
+The [troubleshooting section of the README](../README.md#when-something-breaks)
+covers the recurring Nix errors, user services and Home Manager activation.
 
 Two specific to this machine:
 
@@ -113,8 +128,8 @@ Two specific to this machine:
 session, so they won't start over plain SSH:
 
 ```bash
-systemctl --user status noctalia
-journalctl --user -u noctalia -f
+systemctl --user status noctalia-shell
+journalctl --user -u noctalia-shell -f
 ```
 
 **Theme changes not applying.** Running a GUI theme switcher like `nwg-look`

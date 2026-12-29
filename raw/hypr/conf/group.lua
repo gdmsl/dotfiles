@@ -1,4 +1,4 @@
--- Group (tabbed) border colors.
+-- Group (tabbed) border colours.
 hl.config({
     group = {
         col = {

@@ -13,7 +13,14 @@
 # skipped. The pinned hash still guarantees the exact file: Nix rejects any
 # download that doesn't match.
 
-{ stdenvNoCC, lib, fetchurl, unzip, perl, nettools }:
+{
+  stdenvNoCC,
+  lib,
+  fetchurl,
+  unzip,
+  perl,
+  nettools,
+}:
 
 stdenvNoCC.mkDerivation rec {
   pname = "cups-toshiba-estudio-mono";
@@ -27,7 +34,7 @@ stdenvNoCC.mkDerivation rec {
   };
 
   nativeBuildInputs = [ unzip ];
-  buildInputs = [ perl ];  # so patchShebangs points the filter at Nix's perl
+  buildInputs = [ perl ]; # so patchShebangs points the filter at Nix's perl
 
   # The zip holds mono and colour tars, each in a "normal" and a
   # "2-sided_default" flavour. Take the mono "normal" one; duplex can be made

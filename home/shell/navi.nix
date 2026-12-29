@@ -1,20 +1,6 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  navi.nix — Interactive cheatsheets                                        ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# navi lists commands from `.cheat` files, asks for their <variables> with a
-# fuzzy picker, and puts the finished command on the prompt. Ctrl-G opens it in
-# fish, or run `navi` directly.
-#
-# The cheats live in raw/cheats/ and are read in place, so edits apply at
-# once. hub's Commands tab reads the same files.
-#
-# Format, in short (`navi info cheats-example` for more):
-#
-#   % git, branches                  tags for the cheats below
-#   # Switch branch                  description
-#   git switch <branch>              command with a variable
-#   $ branch: git branch --format='%(refname:short)'    suggestions for it
+# navi: pick a command from raw/cheats/ and fill in its <variables>. Ctrl-G.
+# The cheats are read from the checkout, so edits apply at once. hub reads the
+# same files. Format: `navi info cheats-example`.
 
 { config, ... }:
 

@@ -1,6 +1,4 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  disko-nomad.nix — Disk layout for the portable SSD                        ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
+# Disk layout for the portable SSD.
 #
 # disko turns this description into the sgdisk / cryptsetup / mkfs commands that
 # build the disk, and generates the `fileSystems` entries NixOS needs to mount
@@ -24,8 +22,8 @@
 # caches and will happily report a partition as clean when it isn't.
 #
 #      2 GiB   ESP, FAT32      /boot                     unencrypted
-#    158 GiB   LUKS "nomad-os" @ → /   @nix → /nix   @snapshots → /.snapshots
 #    300 GiB   LUKS "carry"    @home → /home/gdmsl   @personal → ~/Personal
+#    158 GiB   LUKS "nomad-os" @ → /   @nix → /nix   @snapshots → /.snapshots
 #   5.8 GiB    unallocated
 #
 # Two things worth knowing about the shape:
@@ -40,7 +38,7 @@
 # `size` is in sgdisk units, where G means GiB, not GB. "300G" is 300 GiB. A
 # "500 GB" drive is 465.8 GiB, so budget in GiB or the last partition won't fit.
 
-{ ... }:
+_:
 
 {
   disko.devices.disk.nomad = {
@@ -67,7 +65,10 @@
             type = "filesystem";
             format = "vfat";
             mountpoint = "/boot";
-            mountOptions = [ "fmask=0077" "dmask=0077" ];
+            mountOptions = [
+              "fmask=0077"
+              "dmask=0077"
+            ];
           };
         };
 
@@ -85,7 +86,12 @@
             # against whatever machine does the formatting, and a value tuned on
             # a 32 GB laptop can be unusably slow to unlock on a small host.
             # 524288 KiB = 512 MiB.
-            extraFormatArgs = [ "--pbkdf" "argon2id" "--pbkdf-memory" "524288" ];
+            extraFormatArgs = [
+              "--pbkdf"
+              "argon2id"
+              "--pbkdf-memory"
+              "524288"
+            ];
 
             # Lets TRIM reach the SSD through dm-crypt. Without it, fstrim
             # inside the container silently does nothing. The cost is that an
@@ -95,21 +101,33 @@
 
             content = {
               type = "btrfs";
-              extraArgs = [ "-L" "nomad-os" ];
+              extraArgs = [
+                "-L"
+                "nomad-os"
+              ];
               subvolumes = {
                 "@" = {
                   mountpoint = "/";
-                  mountOptions = [ "compress=zstd:1" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd:1"
+                    "noatime"
+                  ];
                 };
                 # The Nix store compresses well, and fewer bytes written is
                 # easier on a budget SSD.
                 "@nix" = {
                   mountpoint = "/nix";
-                  mountOptions = [ "compress=zstd:1" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd:1"
+                    "noatime"
+                  ];
                 };
                 "@snapshots" = {
                   mountpoint = "/.snapshots";
-                  mountOptions = [ "compress=zstd:1" "noatime" ];
+                  mountOptions = [
+                    "compress=zstd:1"
+                    "noatime"
+                  ];
                 };
               };
             };
@@ -134,11 +152,19 @@
             # the root filesystem is already decrypted. See nomad.nix.
             initrdUnlock = false;
 
-            extraFormatArgs = [ "--pbkdf" "argon2id" "--pbkdf-memory" "524288" ];
+            extraFormatArgs = [
+              "--pbkdf"
+              "argon2id"
+              "--pbkdf-memory"
+              "524288"
+            ];
 
             content = {
               type = "btrfs";
-              extraArgs = [ "-L" "carry" ];
+              extraArgs = [
+                "-L"
+                "carry"
+              ];
               # Two subvolumes sharing the 300 GiB, split by what they're for:
               #
               #   @home     — this machine's home: dotfiles, caches, the Home
@@ -156,14 +182,22 @@
               subvolumes = {
                 "@home" = {
                   mountpoint = "/home/gdmsl";
-                  mountOptions = [ "compress=zstd:1" "noatime" "nofail" ];
+                  mountOptions = [
+                    "compress=zstd:1"
+                    "noatime"
+                    "nofail"
+                  ];
                 };
                 # Has to be a real mount, not a directory: the checks in
                 # home/scripts.nix and home/services.nix both test whether
                 # ~/Personal is a mountpoint.
                 "@personal" = {
                   mountpoint = "/home/gdmsl/Personal";
-                  mountOptions = [ "compress=zstd:1" "noatime" "nofail" ];
+                  mountOptions = [
+                    "compress=zstd:1"
+                    "noatime"
+                    "nofail"
+                  ];
                 };
               };
             };

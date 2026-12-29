@@ -1,9 +1,5 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  ssh.nix — SSH client settings shared by every host                         ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Only general settings live here, because this repo is public. Host entries go
-# in two folders that aren't in it:
+# SSH client settings shared by every host. Only general settings live here,
+# because this repo is public. Host entries go in two folders that aren't in it:
 #
 #   ~/.ssh/config.d/            work, readable while ~/Personal is locked
 #   ~/Personal/.ssh/config.d/   everything else
@@ -15,7 +11,7 @@
 # everywhere. ssh tries those names by default, so only hosts that need another
 # key have to name one.
 
-{ ... }:
+_:
 
 {
   # ssh uses the first value it finds for an option, so the includes come first

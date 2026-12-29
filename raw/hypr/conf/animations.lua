@@ -1,9 +1,4 @@
--- Animations. See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
---
--- Two-step model in Lua mode:
---   * `hl.curve(name, spec)` — define a named curve (bezier or spring).
---   * `hl.animation({ leaf = ..., bezier = ..., speed = ..., style = ... })`
---     attaches a curve to a specific animation "leaf".
+-- https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
 
 hl.config({ animations = { enabled = true } })
 

@@ -1,19 +1,6 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  noctalia.nix — Noctalia desktop shell                                     ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Desktop shell — panel, tray, notifications — from its own flake, which also
-# ships the Home Manager module imported below. That module picks the package,
-# so there's nothing to set here.
-#
-# It runs as a user service, see home/services.nix.
-#
-# Settings
-# --------
-# `settings` is written to ~/.config/noctalia/config.toml. It accepts a Nix
-# attrset (converted to TOML), a raw TOML string, or a path to a .toml file.
-# Anything set here can still be changed at runtime from the settings menu.
-# See <https://docs.noctalia.dev/v5> for the available keys.
+# Noctalia desktop shell: panel, tray, notifications. Its user service is in
+# home/services.nix. Settings changed in its own menu are layered over
+# config.toml. Keys: https://docs.noctalia.dev/v5
 
 { inputs, ... }:
 
@@ -25,14 +12,9 @@
   programs.noctalia = {
     enable = true;
     settings = {
-      # Locking is hyprlock + hypridle, not noctalia's own. noctalia also
-      # registers a logind session-lock listener when its lock screen is
-      # enabled, and then `loginctl lock-session` reaches noctalia instead of
-      # hypridle. Turning it off here is what keeps that path clear.
-      #
-      # This writes ~/.config/noctalia/config.toml. Since the file is
-      # Nix-managed and read-only, the setting survives updates and can't be
-      # switched back on from noctalia's own settings UI.
+      # Locking is hyprlock + hypridle. With noctalia's lock screen enabled it
+      # also listens for logind's session-lock, and `loginctl lock-session`
+      # reaches noctalia instead of hypridle.
       lockscreen.enabled = false;
 
       # Dots for inactive workspaces, a full pill only for the active one, so

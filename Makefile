@@ -6,6 +6,7 @@
 # <config> is the NixOS config to use. HOST is the machine it goes to: an IP, a
 # hostname or an alias from ~/.ssh/config. It defaults to the config's name.
 
+# The nixosConfigurations in flake.nix.
 CONFIGS := yara nomad shed
 CONFIG := $(filter $(CONFIGS),$(MAKECMDGOALS))
 

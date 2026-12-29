@@ -1,46 +1,18 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  services.nix — systemd user services                                      ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Background daemons that run in your user session rather than as root. Home
-# Manager writes them to ~/.config/systemd/user/ and enables them.
-#
-# The systemd fields used below:
-#   PartOf     — stop this when the named target stops
-#   After      — don't start until the target is up
-#   WantedBy   — start automatically once the target is reached
-#   graphical-session.target — active while a compositor is running
-#
-# `${pkgs.foo}/bin/bar` interpolates the store path, which pins the exact build
-# rather than relying on PATH.
-#
-# Useful when something here misbehaves:
-#   systemctl --user status <name>
-#   journalctl --user -u <name> -f
+# systemd user services: background daemons of the desktop session.
 
-{ config, pkgs, lib, inputs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   system = pkgs.stdenv.hostPlatform.system;
 in
 {
   systemd.user.services = {
-    # TODO: niriswitcher is not in nixpkgs — uncomment once packaged or use overlay
-    # niriswitcher = {
-    #   Unit = {
-    #     Description = "Niriswitcher window switcher";
-    #     PartOf = [ "niri.service" ];
-    #     After = [ "niri.service" ];
-    #   };
-    #   Service = {
-    #     ExecStart = "niriswitcher";
-    #     Restart = "on-failure";
-    #   };
-    #   Install = {
-    #     WantedBy = [ "niri.service" ];
-    #   };
-    # };
-
     # ── Idle manager ──────────────────────────────────────────────────────
     # Dims, locks, blanks and suspends on inactivity. Configured in
     # raw/hypr/hypridle.conf.
@@ -91,7 +63,6 @@ in
     };
 
     # ── Noctalia desktop shell ────────────────────────────────────────────
-    # Panel, system tray, and desktop shell from the noctalia flake.
     noctalia-shell = {
       Unit = {
         Description = "Noctalia desktop shell";
@@ -139,7 +110,10 @@ in
       Unit = {
         Description = "NetBird tray";
         PartOf = [ "graphical-session.target" ];
-        After = [ "graphical-session.target" "noctalia-shell.service" ];
+        After = [
+          "graphical-session.target"
+          "noctalia-shell.service"
+        ];
         # Skips quietly on hosts without the system module (standalone HM).
         ConditionPathExists = "/run/current-system/sw/bin/netbird-ui";
       };
@@ -156,6 +130,8 @@ in
     # ── Polkit agent ──────────────────────────────────────────────────────
     # Draws the "enter your password" dialog when something asks for privileges.
     # Without it running, those requests fail silently.
+    # Not in home.packages, because the package's XDG autostart entry would start
+    # a second agent and whichever registers last fails.
     polkit-gnome-agent = {
       Unit = {
         Description = "polkit-gnome-authentication-agent-1";
@@ -189,8 +165,6 @@ in
     onedrive-sync = {
       Unit = {
         Description = "OneDrive one-shot sync (forced)";
-        After = [ "network-online.target" ];
-        Wants = [ "network-online.target" ];
       };
       Service = {
         Type = "oneshot";
@@ -202,8 +176,6 @@ in
     onedrive-sync-ifidle = {
       Unit = {
         Description = "OneDrive one-shot sync (skipped while an editor is open)";
-        After = [ "network-online.target" ];
-        Wants = [ "network-online.target" ];
       };
       Service = {
         Type = "oneshot";
@@ -234,8 +206,7 @@ in
 
     # ── Syncthing vault guard ─────────────────────────────────────────────
     # Watches ~/Personal and stops Syncthing when it's unmounted, so it isn't
-    # syncing against a directory that has vanished. BindsTo ties the two units
-    # together in both directions.
+    # syncing against a directory that has vanished.
     syncthing-vault-guard = {
       Unit = {
         Description = "Stop syncthing when gocryptfs vault is unmounted";
@@ -243,8 +214,10 @@ in
         After = [ "syncthing.service" ];
       };
       Service = {
-        ExecStart = "${pkgs.bash}/bin/bash -c 'while ${pkgs.util-linux}/bin/mountpoint -q %h/Personal; do sleep 5; done'";
-        ExecStopPost = "${pkgs.systemd}/bin/systemctl --user stop syncthing.service";
+        # The stop is part of ExecStart, not ExecStopPost: there it would also
+        # run when syncthing itself stops, and each would wait for the other
+        # until the 90 s timeout.
+        ExecStart = "${pkgs.bash}/bin/bash -c 'while ${pkgs.util-linux}/bin/mountpoint -q %h/Personal; do sleep 5; done; exec ${pkgs.systemd}/bin/systemctl --user --no-block stop syncthing.service'";
       };
       Install = {
         WantedBy = [ "syncthing.service" ];
@@ -253,25 +226,19 @@ in
   };
 
   # ── Timers ──────────────────────────────────────────────────────────────
-  # systemd's cron. Each timer starts the service of the same name.
-  # `systemctl --user list-timers` shows when they'll next fire.
   systemd.user.timers.podman-prune = {
     Unit.Description = "Weekly Podman cleanup timer";
     Timer = {
-      # "weekly" means Monday 00:00. `systemd-analyze calendar <expr>` explains
-      # any other expression.
       OnCalendar = "weekly";
-      # If the laptop was off when the timer should have fired, run it as
-      # soon as possible after boot instead of skipping that week. Crucial
-      # for a laptop that's not always on.
+      # Catch up after boot if the laptop was off.
       Persistent = true;
     };
     Install.WantedBy = [ "timers.target" ];
   };
 
-  # OneDrive sync every hour at :26 and :56 — this lands in the short breaks of a
+  # At :26 and :56 — this lands in the short breaks of a
   # 25/5 pomodoro rhythm. Runs onedrive-sync-ifidle, which skips itself if a fast
-  # editor (Logseq/LibreOffice) is open. NOT Persistent: a slot missed while the
+  # editor (Logseq/LibreOffice) is open. Not Persistent: a slot missed while the
   # machine was off shouldn't stack up and fire mid-work on resume.
   systemd.user.timers.onedrive-sync-ifidle = {
     Unit.Description = "OneDrive sync at :26 and :56 past the hour (idle only)";
@@ -295,36 +262,18 @@ in
   };
 
   # ── Pueue: personal job queue ───────────────────────────────────────────
-  # Pueue is a small daemon (`pueued`) plus a CLI (`pueue`) for queueing
-  # shell commands on a single machine — think of it as a private batch
-  # scheduler. Common workflow:
-  #
-  #   pueue add -- long-build.sh --release      # enqueue a job
-  #   pueue status                              # see the queue
-  #   pueue follow <id>                         # tail a running job's output
-  #   pueue log <id>                            # show finished output
-  #   pueue parallel <N> [-g <group>]           # how many run at once
-  #   pueue group add gpu                       # separate queue for GPU work
-  #   pueue add -g gpu -- train.py              # enqueue into the gpu group
-  #
-  # The home-manager module below installs the `pueue` CLI, drops a config
-  # at ~/.config/pueue/pueue.yml, and registers `pueued.service` as a
-  # systemd user unit. WantedBy=default.target means the daemon starts at
-  # any user login (graphical or pure TTY/SSH), so jobs survive logouts as
-  # long as the user session lingers — to make them survive a full logout,
-  # enable systemd lingering for this user (`loginctl enable-linger gdmsl`).
+  # `pueue add -- <command>` queues a shell command. Jobs survive a full logout
+  # only with lingering enabled (`loginctl enable-linger gdmsl`).
   services.pueue = {
     enable = true;
     settings = {
-      # Default group runs one job at a time. Bump per-group at runtime
-      # with `pueue parallel N` instead of editing this file.
+      # `pueue parallel N` changes it at runtime.
       daemon.default_parallel_tasks = 1;
     };
   };
 
   # ── Syncthing ───────────────────────────────────────────────────────────
-  # Syncthing provides continuous file synchronization between devices.
-  # Its config lives inside the encrypted vault for security.
+  # Its config lives inside the encrypted vault.
   services.syncthing = {
     enable = true;
     extraOptions = [
@@ -332,10 +281,8 @@ in
     ];
   };
 
-  # Override Syncthing's auto-start: only run when the vault is mounted.
-  # ConditionPathIsMountPoint checks that ~/Personal is a mountpoint.
-  # WantedBy = mkForce [] removes it from default.target (no auto-start).
-  # Instead, it's started manually via the `unlock-personal` alias.
+  # Not started at login, when the vault may be locked: `unlock-personal` starts
+  # it.
   systemd.user.services.syncthing = {
     Unit.ConditionPathIsMountPoint = "%h/Personal";
     Install.WantedBy = lib.mkForce [ ];

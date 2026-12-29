@@ -1,9 +1,6 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  ciel.nix — the ciel assistant orb, with its data in ~/Personal             ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# ciel comes from its own private flake (the `ciel` input), whose Home Manager
-# module runs the `cield` daemon as a user service. Keybindings are in
+# The ciel assistant orb. It comes from its own private flake (the `ciel`
+# input), whose Home Manager module runs the `cield` daemon as a user service.
+# Keybindings are in
 # raw/niri/config.kdl and raw/hypr/conf/keybindings.lua (Mod+Alt+…).
 #
 # ciel keeps transcripts, enrolled voices, settings and API keys in
@@ -15,7 +12,13 @@
 # Because of that, cield only runs while ~/Personal is mounted: it starts when
 # the vault is unlocked and stops when it's locked.
 
-{ config, pkgs, lib, inputs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   home = config.home.homeDirectory;

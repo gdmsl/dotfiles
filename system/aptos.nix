@@ -7,21 +7,24 @@
 # That indirection is also necessary because the zip sits in third-party/, which
 # is gitignored, and flakes only see git-tracked files.
 #
-# One-time setup (you should only need to do this once per machine):
+# Once per machine:
 #
 #   third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
 #
 # After that, `sudo nixos-rebuild switch` builds normally. If you ever
 # garbage-collect the store object, just run it again.
 
-{ stdenvNoCC, lib, requireFile, unzip }:
+{
+  stdenvNoCC,
+  lib,
+  requireFile,
+  unzip,
+}:
 
 stdenvNoCC.mkDerivation {
   pname = "aptos-fonts";
   version = "2024-05-29";
 
-  # `requireFile` returns a derivation pointing at the file once it's
-  # been added to the store under exactly this name + sha256.
   src = requireFile {
     name = "aptos-fonts.zip";
     sha256 = "6528fd120e719a9f985e94214eca6887d1653b88456916a792a630b02e95b025";
@@ -36,8 +39,6 @@ stdenvNoCC.mkDerivation {
     '';
   };
 
-  # `unzip` is needed at build time because the source is a .zip.
-  # `nativeBuildInputs` are tools that run on the build host.
   nativeBuildInputs = [ unzip ];
 
   # The Aptos zip extracts flat (no top-level directory), which trips up
@@ -46,8 +47,6 @@ stdenvNoCC.mkDerivation {
   dontUnpack = true;
   dontBuild = true;
 
-  # Install: unzip and drop every .ttf into the standard system font dir.
-  # NixOS auto-discovers fonts under $out/share/fonts/.
   installPhase = ''
     runHook preInstall
     unzip $src
@@ -58,8 +57,7 @@ stdenvNoCC.mkDerivation {
   meta = with lib; {
     description = "Aptos — Microsoft's default Office sans-serif typeface";
     homepage = "https://learn.microsoft.com/en-us/typography/font-list/aptos";
-    # Proprietary — included because the user owns it via Microsoft 365.
-    # Don't redistribute the .zip outside this machine.
+    # Licensed through Microsoft 365. Don't redistribute the zip.
     license = licenses.unfree;
     platforms = platforms.all;
   };

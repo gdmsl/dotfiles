@@ -1,8 +1,4 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  hub.nix — hub, a terminal homepage for this setup                          ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# `hub` (or Alt-h in fish) opens a terminal homepage with five tabs, in the
+# hub (or Alt-h in fish) opens a terminal homepage with five tabs, in the
 # order things usually need you:
 #
 #   1 Dash      status widgets and service checks, and an Attention strip
@@ -15,9 +11,7 @@
 #               (↓), open MRs (!) and issues (#)
 #   5 Todos     open tasks from the Logseq graphs below
 #
-# It's modal, like vim: 1–5 switch tabs, j/k move, / filters the current tab,
-# Space searches everything, ? lists the keys. Enter usually prints a command
-# (cd, edit, a filled-in cheat) for the shell; Alt-h puts it on the prompt.
+# The keys are in raw/hub/hub.md.
 #
 # Projects are the git repos in each root, or one level below
 # (Code/group/repo), found each time hub opens. MR and issue counts come from
@@ -37,7 +31,13 @@
 # hub itself lives in its own repo (the `hub` flake input); its README has
 # the full config format.
 
-{ config, pkgs, lib, inputs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   hub = inputs.hub.packages.${pkgs.stdenv.hostPlatform.system}.default;
@@ -54,15 +54,26 @@ let
     Life = "${home}/Personal/Life Notes";
   };
   projectRoots = [
-    { name = "Work"; dir = "${home}/Code"; }
-    { name = "Personal"; dir = "${home}/Personal/Code"; }
+    {
+      name = "Work";
+      dir = "${home}/Code";
+    }
+    {
+      name = "Personal";
+      dir = "${home}/Personal/Code";
+    }
   ];
-  # Where each Claude Code / Codex setup keeps its state; see ai.nix and the
+  # Where each Claude Code / Codex setup keeps its state; see the
   # -personal wrappers in scripts.nix.
-  claudeDirs = { claude = "${home}/.claude"; claude-personal = "${home}/Personal/.claude"; };
-  codexHomes = { codex = "${home}/.codex"; codex-personal = "${home}/Personal/.codex"; };
+  claudeDirs = {
+    claude = "${home}/.claude";
+    claude-personal = "${home}/Personal/.claude";
+  };
+  codexHomes = {
+    codex = "${home}/.codex";
+    codex-personal = "${home}/Personal/.codex";
+  };
   gitlabHosts = [ "gitlab.qperfect.io" ];
-
 
   widgets = [
     {
@@ -183,10 +194,16 @@ let
   # Sections of `"name" = "value"` lines, in list order. Written by hand
   # rather than with pkgs.formats.toml, which sorts keys alphabetically; hub
   # shows entries in file order. JSON strings are valid TOML strings.
-  toml = sections: lib.concatStrings (lib.mapAttrsToList (section: entries: ''
+  toml =
+    sections:
+    lib.concatStrings (
+      lib.mapAttrsToList (section: entries: ''
 
-    [${section}]
-    ${lib.concatMapStrings (e: "${builtins.toJSON e.name} = ${builtins.toJSON e.value}\n") entries}'') sections);
+        [${section}]
+        ${lib.concatMapStrings (
+          e: "${builtins.toJSON e.name} = ${builtins.toJSON e.value}\n"
+        ) entries}'') sections
+    );
 
   # Tabs and newlines would break the TSV; descriptions sometimes have both.
   clean = s: lib.replaceStrings [ "\t" "\n" ] [ " " " " ] (toString s);
@@ -197,14 +214,42 @@ let
   scripts = lib.filterAttrs (_: f: lib.hasPrefix ".local/bin/" f.target) config.home.file;
 
   index = lib.concatLines (
-    lib.mapAttrsToList (_: f: row [ "script" (baseNameOf f.target) "" (baseNameOf f.target) ]) scripts
-    ++ lib.mapAttrsToList (n: v: row [ "alias" n v n ]) (aliases.commands // aliases.listing)
-    ++ lib.mapAttrsToList
-      (n: s: row [ "unit" n (s.Unit.Description or "") "systemctl --user status ${n}" ])
-      config.systemd.user.services
-    ++ map
-      (p: row [ "pkg" (lib.getName p) (p.meta.description or "") (p.meta.mainProgram or (lib.getName p)) ])
-      (lib.filter lib.isDerivation config.home.packages)
+    lib.mapAttrsToList (
+      _: f:
+      row [
+        "script"
+        (baseNameOf f.target)
+        ""
+        (baseNameOf f.target)
+      ]
+    ) scripts
+    ++ lib.mapAttrsToList (
+      n: v:
+      row [
+        "alias"
+        n
+        v
+        n
+      ]
+    ) (aliases.commands // aliases.listing)
+    ++ lib.mapAttrsToList (
+      n: s:
+      row [
+        "unit"
+        n
+        (s.Unit.Description or "")
+        "systemctl --user status ${n}"
+      ]
+    ) config.systemd.user.services
+    ++ map (
+      p:
+      row [
+        "pkg"
+        (lib.getName p)
+        (p.meta.description or "")
+        (p.meta.mainProgram or (lib.getName p))
+      ]
+    ) (lib.filter lib.isDerivation config.home.packages)
   );
 in
 {
@@ -215,13 +260,16 @@ in
     "hub/config.toml".text = ''
       preview = ${builtins.toJSON "${projectPreview}"}
       forge = ${builtins.toJSON "${forge}"}
-    '' + toml {
+    ''
+    + toml {
       graphs = lib.mapAttrsToList lib.nameValuePair graphs;
       projects = map (p: lib.nameValuePair p.name p.dir) projectRoots;
       claude = lib.mapAttrsToList lib.nameValuePair claudeDirs;
       codex = lib.mapAttrsToList lib.nameValuePair codexHomes;
       cheats = [ (lib.nameValuePair "dotfiles" "${dotfiles}/raw/cheats") ];
-      widgets = map (w: lib.nameValuePair w.name "${pkgs.writeShellScript "hub-${w.name}" w.cmd}") widgets;
+      widgets = map (
+        w: lib.nameValuePair w.name "${pkgs.writeShellScript "hub-${w.name}" w.cmd}"
+      ) widgets;
     };
     "hub/cards".source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/raw/hub";
     # Private config, kept in the vault rather than in this public repo. Same
@@ -232,7 +280,8 @@ in
     #
     # Read on every start, so edits apply without a rebuild. A missing file
     # (vault locked, another machine) just means no services.
-    "hub/local.toml".source = config.lib.file.mkOutOfStoreSymlink "${home}/Personal/.config/hub/local.toml";
+    "hub/local.toml".source =
+      config.lib.file.mkOutOfStoreSymlink "${home}/Personal/.config/hub/local.toml";
   };
 
   # Alt-h: open hub and put the picked command on the prompt.

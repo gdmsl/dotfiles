@@ -1,11 +1,4 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  pkgs/mempalace.nix — mempalace package definition                         ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
-#
-# Not in nixpkgs, so it's built from PyPI here. In its own file so both the
-# desktop and headless profiles get the same derivation.
-#
-#   import ./pkgs/mempalace.nix { inherit pkgs lib; }
+# Not in nixpkgs, so it's built from PyPI here.
 
 { pkgs, lib }:
 
@@ -16,33 +9,33 @@ let
   # assertions against the newer fastapi. Both libraries build and import fine,
   # so only their tests are skipped.
   # shortcut: drop once the nixpkgs builds pass again.
-  python3Packages = pkgs.python3Packages.overrideScope (_: prev: {
-    chromadb = prev.chromadb.overridePythonAttrs { doCheck = false; };
-    opentelemetry-instrumentation-fastapi =
-      prev.opentelemetry-instrumentation-fastapi.overridePythonAttrs { doCheck = false; };
-  });
+  python3Packages = pkgs.python3Packages.overrideScope (
+    _: prev: {
+      chromadb = prev.chromadb.overridePythonAttrs { doCheck = false; };
+      opentelemetry-instrumentation-fastapi =
+        prev.opentelemetry-instrumentation-fastapi.overridePythonAttrs
+          { doCheck = false; };
+    }
+  );
 in
 python3Packages.buildPythonApplication rec {
   pname = "mempalace";
   version = "3.3.3";
-  pyproject = true;  # tells nix the project uses pyproject.toml + PEP 517
+  pyproject = true;
 
   src = pkgs.fetchPypi {
     inherit pname version;
     hash = "sha256-ttMVcabQIb7kKOQBmO61xXQohfsXLSSDvbtjoaFFhIc=";
   };
 
-  # hatchling is the build backend declared in mempalace's pyproject.toml.
   build-system = [ python3Packages.hatchling ];
 
-  # Runtime dependencies. tomli is only needed on Python <3.11, and our
-  # pkgs.python3 is newer than that, so we can skip it.
+  # tomli is only needed on Python <3.11.
   dependencies = with python3Packages; [
     chromadb
     pyyaml
   ];
 
-  # Sanity-check the build by importing the top-level module.
   pythonImportsCheck = [ "mempalace" ];
 
   meta = {

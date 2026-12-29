@@ -1,35 +1,41 @@
 # Home Manager on its own
 
-For machines whose system config you don't control — a work server, a shared box,
-anything not running NixOS. Nix is the only requirement.
-
-Two profiles:
+For machines whose system config you don't control: a work server, a shared box,
+anything not running NixOS. Nix with flakes enabled is the only requirement (see
+[the README](../README.md#on-another-system)).
 
 | Profile | For | Includes |
 |---|---|---|
-| `gdmsl` | a machine with a desktop | everything in `home/`, GUI apps included |
-| `gdmsl-tty` | SSH-only boxes | shell, Neovim, git, multiplexers, CLI tools |
+| `gdmsl` | a machine with a desktop | `home/default.nix`, GUI apps included |
+| `gdmsl-tty` | SSH-only boxes | shell, Neovim, git, tmux and zellij, coding agents, CLI tools |
+| `gdmsl-cluster` | the work cluster | `gdmsl-tty`, with home in `/nfs-home/gdmsl` |
 
-`gdmsl-tty` deliberately leaves out `packages.nix`, `services.nix`, `scripts.nix`
-and everything under `desktop/`, since those pull in GUI dependencies.
+`gdmsl-tty` is `home/common.nix` plus a few hardware tools: no GUI apps, no user
+services from `home/services.nix`, no SSH client config.
+
+`gdmsl` builds the `hub` input, a private repo on the homelab Forgejo, so it
+needs SSH access to it. The other two don't.
 
 ## First time
 
-No home-manager installed yet, straight from GitHub:
+Without home-manager installed, straight from GitHub. `-b hm-backup` renames
+existing files that are in the way, such as `~/.bashrc`, instead of stopping:
 
 ```bash
-nix run github:nix-community/home-manager -- switch \
+nix run github:nix-community/home-manager -- switch -b hm-backup \
     --flake github:gdmsl/dotfiles#gdmsl-tty
 ```
 
-With a local clone, which you'll want if you're editing anything:
+With a local clone, needed to edit anything. The navi cheats are also read from
+`~/dotfiles`:
 
 ```bash
 git clone https://github.com/gdmsl/dotfiles ~/dotfiles
-home-manager switch --flake ~/dotfiles#gdmsl-tty
+nix run github:nix-community/home-manager -- switch -b hm-backup --flake ~/dotfiles#gdmsl-tty
 ```
 
-Swap `#gdmsl-tty` for `#gdmsl` on a desktop machine.
+Replace `gdmsl-tty` with the profile you want. After the first switch the
+`home-manager` command is installed.
 
 ## Updating
 
@@ -48,16 +54,19 @@ home-manager generations
 
 ## Things that differ from a NixOS machine
 
-**The username is assumed.** Both profiles set `home.username = "gdmsl"` and
-`home.homeDirectory = "/home/gdmsl"`. If the account differs, change those in
-`home/tty.nix` or `home/default.nix`.
+**The username is assumed.** `home/common.nix` sets `home.username = "gdmsl"` and
+`home.homeDirectory = "/home/gdmsl"`. Change them there if the account differs.
+For a different home path only, add a profile in `flake.nix` the way
+`gdmsl-cluster` does.
 
-**Unfree packages** are allowed through the list in `flake.nix`, not the one in
-`system/default.nix`. The two are kept in sync deliberately — a package added to
-only one will fail on the other path.
+**Unfree and insecure packages** are allowed through
+`system/nixpkgs-config.nix`, the same list the NixOS hosts use.
 
-**`~/Personal` doesn't exist** unless you make it. The default vault backend is
-gocryptfs, so `unlock-personal` expects `~/.personal-encrypted`:
+**No system-level packages.** Nothing in `system/` applies, gocryptfs included.
+
+**`~/Personal` doesn't exist** unless you make it. `unlock-personal` mounts a
+gocryptfs vault from `~/.personal-encrypted`, so install gocryptfs first (your
+distribution's package, or `nix profile install nixpkgs#gocryptfs`):
 
 ```bash
 mkdir -p ~/.personal-encrypted ~/Personal
@@ -65,12 +74,9 @@ gocryptfs -init ~/.personal-encrypted
 unlock-personal
 ```
 
-Until it's mounted, the `-personal` AI wrappers refuse to start rather than
-writing an unencrypted config into the empty directory.
+Until it's mounted, the `-personal` wrappers of the `gdmsl` profile and `rbwp`
+refuse to start rather than write unencrypted files into the empty directory.
 
-**Fish isn't your login shell** unless the system config makes it one, which
-you probably can't change. Either `chsh -s $(which fish)` if permitted, or start
-it from your existing shell's rc file.
-
-**No system-level packages.** Anything in `system/default.nix` isn't here — that
-includes gocryptfs, so install it in the profile if you need the vault.
+**Fish isn't your login shell** unless the system makes it one. Use
+`chsh -s "$(which fish)"` if permitted (the path has to be listed in
+`/etc/shells`), or start it from your existing shell's rc file.

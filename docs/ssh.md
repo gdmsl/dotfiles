@@ -18,7 +18,9 @@ says which machine a key belongs to: `gdmsl-<machine>`, plus `-rsa` or
 `-qperfect-rsa`.
 
 Personal keys live in `~/Personal/.ssh`, and Home Manager links them into
-`~/.ssh`, where the ssh-agent looks for them. The work key is a real file in
+`~/.ssh`, where the ssh-agent looks for them. The links come with the desktop
+profile (yara, nomad, `gdmsl`), which also links
+`id_rsa.forstrasbourgsake`. The work key is a real file in
 `~/.ssh`, so it works while the vault is locked. Passphrases are in the
 password managers: `rbwp` for personal keys, `rbw` for the work one.
 
@@ -29,7 +31,7 @@ and sit directly in `~/.ssh`. Don't authorize them on other machines.
 
 | File | Contains | Comes from |
 |---|---|---|
-| `~/.ssh/config` | general settings | `home/ssh.nix` |
+| `~/.ssh/config` | general settings | `home/ssh.nix` (NixOS hosts and `gdmsl`) |
 | `~/.ssh/config.d/` | work hosts | private `ssh-config` repo on the work GitLab |
 | `~/Personal/.ssh/config.d/` | all other hosts | private `ssh-config` repo on Forgejo |
 
@@ -47,7 +49,7 @@ git -C ~/Personal/.ssh/config.d pull
 ## Setting up a machine
 
 1. Unlock `~/Personal`, then create the keys. Skip the last one if the machine
-   isn't used for work.
+   isn't used for work. On shed, create them in `~/.ssh` without a passphrase.
 
    ```bash
    mkdir -p -m 700 ~/.ssh ~/Personal/.ssh
@@ -61,7 +63,8 @@ git -C ~/Personal/.ssh/config.d pull
    `system/default.nix` and rebuild them.
 
 3. Rebuild this machine. Home Manager stops if `~/.ssh/config` or one of the
-   linked keys is already a symlink it didn't create; remove the link first.
+   linked keys is already a symlink it didn't create; remove the link first. A
+   regular file in one of those places is renamed to `*.hm-backup` on NixOS.
 
 4. Clone the host entries. The target folders have to be missing or empty.
 

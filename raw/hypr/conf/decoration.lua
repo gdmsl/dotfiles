@@ -1,4 +1,3 @@
--- Window decoration: rounding, transparency, blur, shadow.
 hl.config({
     decoration = {
         rounding = 5,

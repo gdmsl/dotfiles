@@ -1,4 +1,0 @@
-[[shades]]
-name = "vibrance"
-# shader to use during times whern there is no other shader shceduled
-default = true

@@ -6,4 +6,4 @@
 id=$(hyprctl workspaces -j \
   | jq -r 'map(select(.id > 0)) | sort_by(.id)[] | "\(.id)\t\(.name)"' \
   | fuzzel --dmenu --prompt "workspace ❯ " --with-nth 2 --accept-nth 1)
-[ -n "$id" ] && hyprctl dispatch workspace "$id"
+[ -n "$id" ] && hyprctl dispatch "hl.dsp.focus({ workspace = $id })"

@@ -1,6 +1,4 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  mail.nix — notmuch mail: work (M365) in ~/Mail, Gmail in ~/Personal/Mail   ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
+# Notmuch mail: work (M365) in ~/Mail, Gmail in ~/Personal/Mail.
 #
 # Mail is downloaded into local maildirs, indexed by notmuch and read with aerc.
 # Work and personal are two separate notmuch databases ("profiles"), so neither
@@ -38,7 +36,11 @@
 # Personal (vault unlocked):
 #   mkdir -p ~/Personal/Mail
 #   notmuch-personal new                                 # create the database
-#   gmi init guido.masella@gmail.com
+#   gmi init -c <client_secret.json> guido.masella@gmail.com
+#                                                        # your own Google Cloud
+#                                                        # OAuth client: Google
+#                                                        # rejects lieer's
+#                                                        # built-in one
 #   systemctl --user start mail-personal
 #   notmuch-personal git clone <tag repo url>
 #
@@ -71,7 +73,12 @@
 # Try rules without changing anything with `afew-work --tag --all --dry-run -v`
 # (or `afew-personal`, which needs a query such as 'date:7d..' instead of --new).
 
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   home = config.home.homeDirectory;
@@ -108,7 +115,14 @@ let
 
   # systemd user services start with an almost empty PATH. ssh is for the
   # tag-repo remotes.
-  servicePath = lib.makeBinPath [ mbsync pkgs.notmuch pkgs.lieer pkgs.git pkgs.openssh pkgs.coreutils ];
+  servicePath = lib.makeBinPath [
+    mbsync
+    pkgs.notmuch
+    pkgs.lieer
+    pkgs.git
+    pkgs.openssh
+    pkgs.coreutils
+  ];
 
   # Gmail has no folders here (enable-maildir = false below), so aerc's
   # sidebar is these saved searches instead.
@@ -128,11 +142,14 @@ let
     if [ "$n" -gt 0 ]; then
       body=$(${pkgs.notmuch}/bin/notmuch search --limit=5 -- '${query}' \
         | ${pkgs.gnused}/bin/sed -E 's/^thread:[^ ]+ +[^[]*\[[^]]*\] //; s/ \([^)]*\)$//')
-      ${pkgs.libnotify}/bin/notify-send -a aerc -i mail-unread "${account}: $n new" "$body" || true
+      ${pkgs.libnotify}/bin/notify-send -a aerc -i mail-unread -- "${account}: $n new" "$body" || true
     fi
   '';
 
-  pythonGmail = pkgs.python3.withPackages (ps: [ ps.google-api-python-client ps.google-auth ]);
+  pythonGmail = pkgs.python3.withPackages (ps: [
+    ps.google-api-python-client
+    ps.google-auth
+  ]);
 
   # "Empty" is Gmail's own count, so a label is never taken off a message
   # lieer hasn't downloaded. A parent stays while a child still has mail:
@@ -163,30 +180,24 @@ let
         print(f"\n{len(empty)} empty labels. Run with --delete to remove them.")
   '';
 
-  # Same refusal as the -personal wrappers in scripts.nix: with the vault
-  # locked, ~/Personal is an empty directory and writing there would leave
-  # unencrypted files behind the mount.
-  requireVault = cmd: ''
-    ${pkgs.util-linux}/bin/mountpoint -q "$HOME/Personal" || {
-      echo "${cmd}: ~/Personal is locked — run 'unlock-personal' first." >&2
-      exit 1
-    }
-  '';
+  requireVault = import ./_require-vault.nix { inherit pkgs; };
 
   # afew reads exactly one config, ~/.config/afew/config, and doesn't know
   # notmuch profiles. Each wrapper builds a throwaway config from the public
   # filters below plus the private rules file, and points afew (and the
   # `notmuch new` its mail mover runs) at that profile's notmuch config.
-  afewFor = name: profile: rules: filters: pkgs.writeShellScriptBin "afew-${name}" ''
-    ${lib.optionalString (name == "personal") (requireVault "afew-personal")}
-    dir=$(${pkgs.coreutils}/bin/mktemp -d)
-    trap '${pkgs.coreutils}/bin/rm -rf "$dir"' EXIT
-    mkdir "$dir/afew"
-    cat ${pkgs.writeText "afew-${name}" filters} > "$dir/afew/config"
-    if [ -f "${rules}" ]; then cat "${rules}" >> "$dir/afew/config"; fi
-    XDG_CONFIG_HOME="$dir" NOTMUCH_CONFIG="${config.xdg.configHome}/notmuch/${profile}/config" \
-      ${pkgs.afew}/bin/afew "$@"
-  '';
+  afewFor =
+    name: profile: rules: filters:
+    pkgs.writeShellScriptBin "afew-${name}" ''
+      ${lib.optionalString (name == "personal") (requireVault "afew-personal")}
+      dir=$(${pkgs.coreutils}/bin/mktemp -d) || exit 1
+      trap '${pkgs.coreutils}/bin/rm -rf "$dir"' EXIT
+      mkdir "$dir/afew"
+      cat ${pkgs.writeText "afew-${name}" filters} > "$dir/afew/config"
+      if [ -f "${rules}" ]; then cat "${rules}" >> "$dir/afew/config"; fi
+      XDG_CONFIG_HOME="$dir" NOTMUCH_CONFIG="${config.xdg.configHome}/notmuch/${profile}/config" \
+        ${pkgs.afew}/bin/afew "$@"
+    '';
 
   workRules = "${config.xdg.configHome}/afew/work.ini";
   personalRules = "${personalRoot}/afew.ini";
@@ -204,7 +215,12 @@ let
 in
 {
   home.packages = [
-    mbsync pkgs.notmuch pkgs.oama pkgs.msmtp afewWork afewPersonal
+    mbsync
+    pkgs.notmuch
+    pkgs.oama
+    pkgs.msmtp
+    afewWork
+    afewPersonal
 
     # `notmuch-personal search …` is `notmuch search …` on the Gmail database.
     (pkgs.writeShellScriptBin "notmuch-personal" ''
@@ -219,7 +235,7 @@ in
       ${requireVault "gmi"}
       export NOTMUCH_PROFILE=personal
       mkdir -p "${personalRoot}/gmail"
-      cd "${personalRoot}/gmail"
+      cd "${personalRoot}/gmail" || exit 1
       exec ${pkgs.lieer}/bin/gmi "$@"
     '')
 
@@ -236,8 +252,7 @@ in
   # The client ID is Thunderbird's public one: Microsoft lets any tenant use it
   # for IMAP/SMTP, so no app registration is needed. With no client secret,
   # `oama authorize --device` uses the device-code flow (open a URL, type a
-  # code); without --device it hangs. Tokens go to the
-  # keyring.
+  # code); without --device it hangs. Tokens go to the keyring.
   xdg.configFile."oama/config.yaml".text = ''
     encryption:
       tag: KEYRING
@@ -298,7 +313,10 @@ in
   # mail root, so the personal one is inside the vault.
   xdg.configFile."notmuch/default/config".text = lib.generators.toINI { } {
     database.path = workRoot;
-    user = { inherit name; primary_email = workAddress; };
+    user = {
+      inherit name;
+      primary_email = workAddress;
+    };
     # `new` marks what the last `notmuch new` added, for the post-new hook.
     new.tags = "new";
     # Besides mbsync's state, skip the notes kept at the top of ~/Mail
@@ -327,7 +345,10 @@ in
   # no `notmuch new` step and no new.tags here.
   xdg.configFile."notmuch/personal/config".text = lib.generators.toINI { } {
     database.path = personalRoot;
-    user = { inherit name; primary_email = gmailAddress; };
+    user = {
+      inherit name;
+      primary_email = gmailAddress;
+    };
     # lieer's own state and token files.
     new.ignore = "/.*[.](json|lock|bak)$/";
     search.exclude_tags = "trash;spam";
@@ -378,18 +399,20 @@ in
     Service = {
       Type = "oneshot";
       Environment = "PATH=${servicePath}";
-      ExecStart = toString (pkgs.writeShellScript "mail-work" ''
-        set -e
-        ${lock "mail-work"}
-        # mbsync won't create the store root itself.
-        mkdir -p ${workRoot}/qperfect
-        # Moves from the last run's tags; mbsync then pushes them to Outlook.
-        if ${pkgs.gnugrep}/bin/grep -qs '^\[MailMover\]' ${workRules}; then
-          ${afewWork}/bin/afew-work --move-mails || echo "afew-work failed" >&2
-        fi
-        mbsync qperfect
-        notmuch new --quiet
-      '');
+      ExecStart = toString (
+        pkgs.writeShellScript "mail-work" ''
+          set -e
+          ${lock "mail-work"}
+          # mbsync won't create the store root itself.
+          mkdir -p ${workRoot}/qperfect
+          # Moves from the last run's tags; mbsync then pushes them to Outlook.
+          if ${pkgs.gnugrep}/bin/grep -qs '^\[MailMover\]' ${workRules}; then
+            ${afewWork}/bin/afew-work --move-mails || echo "afew-work failed" >&2
+          fi
+          mbsync qperfect
+          notmuch new --quiet
+        ''
+      );
     };
   };
 
@@ -402,29 +425,34 @@ in
     };
     Service = {
       Type = "oneshot";
-      Environment = [ "PATH=${servicePath}" "NOTMUCH_PROFILE=personal" ];
+      Environment = [
+        "PATH=${servicePath}"
+        "NOTMUCH_PROFILE=personal"
+      ];
       WorkingDirectory = "%h/Personal/Mail/gmail";
-      ExecStart = toString (pkgs.writeShellScript "mail-personal" ''
-        set -e
-        ${lock "mail-personal"}
-        # lieer owns .gmailieer.json (it writes it during init), so settings
-        # are applied here rather than linked in. Empty = keep every Gmail
-        # label, including the CATEGORY_* ones Gmail sorts mail into.
-        # `notified` and `sorted` are local bookkeeping for the steps below and
-        # must not become Gmail labels.
-        gmi set --ignore-tags-remote "" --ignore-tags-local notified,sorted
-        # -s, not --quiet: lieer 1.6 crashes on a full pull with --quiet.
-        gmi sync -s
-        # lieer sets no `new` tag, so `sorted` marks what afew has seen. A tag
-        # removed by hand stays removed, and mail that already has a keep/*
-        # tier was reviewed and is left alone. Changes reach Gmail on the next
-        # sync.
-        ${afewPersonal}/bin/afew-personal --tag 'not tag:sorted and not tag:/^keep\// and date:2d..' || echo "afew-personal failed" >&2
-        notmuch tag +sorted -- 'not tag:sorted and date:2d..'
-        # date:2d.. keeps the first run from announcing years of old unread mail.
-        ${notifyNew "Personal" "tag:inbox and tag:unread and not tag:notified and date:2d.."}
-        notmuch tag +notified -- 'tag:inbox and tag:unread and not tag:notified and date:2d..'
-      '');
+      ExecStart = toString (
+        pkgs.writeShellScript "mail-personal" ''
+          set -e
+          ${lock "mail-personal"}
+          # lieer owns .gmailieer.json (it writes it during init), so settings
+          # are applied here rather than linked in. Empty = keep every Gmail
+          # label, including the CATEGORY_* ones Gmail sorts mail into.
+          # `notified` and `sorted` are local bookkeeping for the steps below and
+          # must not become Gmail labels.
+          gmi set --ignore-tags-remote "" --ignore-tags-local notified,sorted
+          # -s, not --quiet: lieer 1.6 crashes on a full pull with --quiet.
+          gmi sync -s
+          # lieer sets no `new` tag, so `sorted` marks what afew has seen. A tag
+          # removed by hand stays removed, and mail that already has a keep/*
+          # tier was reviewed and is left alone. Changes reach Gmail on the next
+          # sync.
+          ${afewPersonal}/bin/afew-personal --tag 'not tag:sorted and not tag:/^keep\// and date:2d..' || echo "afew-personal failed" >&2
+          notmuch tag +sorted -- 'not tag:sorted and date:2d..'
+          # date:2d.. keeps the first run from announcing years of old unread mail.
+          ${notifyNew "Personal" "tag:inbox and tag:unread and not tag:notified and date:2d.."}
+          notmuch tag +notified -- 'tag:inbox and tag:unread and not tag:notified and date:2d..'
+        ''
+      );
     };
   };
 
@@ -433,11 +461,13 @@ in
     Service = {
       Type = "oneshot";
       Environment = "PATH=${servicePath}";
-      ExecStart = toString (pkgs.writeShellScript "mail-work-tags" ''
-        set -e
-        ${lock "mail-work"}
-        ${tagSync workGit}
-      '');
+      ExecStart = toString (
+        pkgs.writeShellScript "mail-work-tags" ''
+          set -e
+          ${lock "mail-work"}
+          ${tagSync workGit}
+        ''
+      );
     };
   };
 
@@ -448,12 +478,17 @@ in
     };
     Service = {
       Type = "oneshot";
-      Environment = [ "PATH=${servicePath}" "NOTMUCH_PROFILE=personal" ];
-      ExecStart = toString (pkgs.writeShellScript "mail-personal-tags" ''
-        set -e
-        ${lock "mail-personal"}
-        ${tagSync personalGit}
-      '');
+      Environment = [
+        "PATH=${servicePath}"
+        "NOTMUCH_PROFILE=personal"
+      ];
+      ExecStart = toString (
+        pkgs.writeShellScript "mail-personal-tags" ''
+          set -e
+          ${lock "mail-personal"}
+          ${tagSync personalGit}
+        ''
+      );
     };
   };
 
@@ -461,13 +496,18 @@ in
   # slot. Tags once a night, and Persistent: with the laptop off at 03:00, the
   # run happens at the next boot. A personal run skipped because the vault was
   # locked waits for the next night.
-  systemd.user.timers = lib.genAttrs [ "mail-work" "mail-personal" ] (n: {
-    Unit.Description = "Periodic ${n} sync";
-    Timer.OnCalendar = "*:0/5";
-    Install.WantedBy = [ "timers.target" ];
-  }) // lib.genAttrs [ "mail-work-tags" "mail-personal-tags" ] (n: {
-    Unit.Description = "Nightly ${n} sync";
-    Timer = { OnCalendar = "03:00"; Persistent = true; };
-    Install.WantedBy = [ "timers.target" ];
-  });
+  systemd.user.timers =
+    lib.genAttrs [ "mail-work" "mail-personal" ] (n: {
+      Unit.Description = "Periodic ${n} sync";
+      Timer.OnCalendar = "*:0/5";
+      Install.WantedBy = [ "timers.target" ];
+    })
+    // lib.genAttrs [ "mail-work-tags" "mail-personal-tags" ] (n: {
+      Unit.Description = "Nightly ${n} sync";
+      Timer = {
+        OnCalendar = "03:00";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
+    });
 }

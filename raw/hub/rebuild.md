@@ -3,7 +3,7 @@
     sudo nixos-rebuild switch --flake ~/dotfiles#yara   # whole system
     home-manager switch --flake ~/dotfiles#gdmsl         # user env only
     nix flake update                                     # bump inputs
-    nix flake lock --update-input nixpkgs                # bump one input
+    nix flake update nixpkgs                             # bump one input
 
 New file not picked up by the flake? `git add` it: flakes only see
 tracked files.

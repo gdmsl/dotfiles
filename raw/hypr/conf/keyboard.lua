@@ -1,4 +1,3 @@
--- Keyboard / pointer input.
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
 hl.config({
     input = {
@@ -15,7 +14,6 @@ hl.config({
             clickfinger_behavior = true,
         },
 
-        -- -1.0 .. 1.0, 0 means no modification.
         sensitivity = 0,
     },
 })

@@ -4,7 +4,8 @@ NixOS on an external SSD: encrypted storage plus a full desktop that boots on
 arbitrary x86_64 machines, and can install NixOS onto others.
 
 Layout and the reasoning behind it are in `system/disko-nomad.nix`; boot and
-hardware config in `system/nomad.nix`.
+hardware config in `system/nomad.nix`. The user environment is
+`home/default.nix`.
 
 ```
 p1     2 GiB   ESP, FAT32                          /boot        unencrypted
@@ -12,8 +13,8 @@ p2   300 GiB   LUKS "carry"    @home / @personal    /home/gdmsl, ~/Personal
 p3   158 GiB   LUKS "nomad-os" @ / @nix / @snapshots  /, /nix, /.snapshots
 ```
 
-Your home is on the **data** container, not the OS one, so reinstalling the OS
-doesn't touch your files.
+Your home is on the **data** container, not the OS one, so the OS can be
+reinstalled without touching your files, as long as `carry` isn't formatted.
 
 ## Booting it
 
@@ -30,6 +31,9 @@ If graphics don't come up, press `e` at the GRUB menu and add `nomodeset` to the
 kernel line for that boot.
 
 ## Everyday use
+
+`~/Personal` is a subvolume of `carry`, mounted at boot. There is nothing to
+unlock: `unlock-personal` and `lock-personal` only print a note.
 
 ```bash
 sudo nixos-rebuild switch --flake ~/dotfiles#nomad
@@ -60,7 +64,10 @@ sudo nixos-enter --root /mnt      # a shell inside the installed system
 nomad-umount                      # unmount, close, restart udiskie
 ```
 
-`nomad-mount` delegates to disko, so the mounts always match the real layout. It
+`nomad-mount` and `nomad-umount` come with the desktop profile
+(`home/scripts.nix`). `nomad-mount` reads the flake in `~/dotfiles` (set `FLAKE`
+to use another) and delegates to disko, so the mounts always match the real
+layout. It
 stops `udiskie` first — the automatic mounts under `/run/media` use the btrfs top
 level with `nosuid,nodev`, which is wrong for a chroot.
 
@@ -69,7 +76,8 @@ level with `nosuid,nodev`, which is wrong for a chroot.
 The running SSD is a usable installer: it has git, this repo and nix.
 
 ```bash
-# partition the target however you like, mount it at /mnt, then
+# partition the target however you like, mount it at /mnt, add a host for it
+# (see the README, "Adding a host"), then
 sudo nixos-install --flake ~/dotfiles#<host> --root /mnt
 ```
 
@@ -77,6 +85,13 @@ The target's closure gets built into the SSD's store, which is part of why the
 OS partition is sized generously.
 
 ## Reinstalling from scratch
+
+**This erases the whole SSD, `carry` included: your home and `~/Personal` are
+lost.** Back them up first.
+
+Do this from another machine, such as yara, in `~/dotfiles`. It needs the Aptos
+zip in the store ([third-party](../third-party/README.md)) and SSH access to the
+homelab Forgejo for the `hub` input.
 
 Order matters here. Steps 4 and 5 are the ones that cause trouble if skipped.
 
@@ -91,6 +106,13 @@ filesystem signature, so leftovers mean a partition is silently left unformatted
 and the run dies later with `wrong fs type, bad option, bad superblock`.
 Partitions first, then the table — clearing the table hides signatures without
 removing them.
+
+The commands below use `/dev/sda`. Kernel names change between boots, so check
+which one is the SSD first, and substitute it:
+
+```bash
+ls -l /dev/disk/by-id/ata-CT500P3PSSD8_2401463EF214
+```
 
 ```bash
 sudo wipefs -a /dev/sda1 /dev/sda2 /dev/sda3
@@ -107,7 +129,7 @@ aren't. If one still shows a signature, zero it and re-check:
 sudo dd if=/dev/zero of=/dev/sdaN bs=1M count=64 oflag=direct status=progress
 ```
 
-**3. Format and mount.** Asks for both passphrases.
+**3. Format and mount.** Asks for both passphrases. The commands are fish syntax.
 
 ```fish
 set SCRIPT (nix build --no-link --print-out-paths \

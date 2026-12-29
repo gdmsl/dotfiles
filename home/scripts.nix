@@ -1,32 +1,12 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  scripts.nix — Custom shell scripts in ~/.local/bin                        ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
+# Scripts in ~/.local/bin. Longer ones live in raw/scripts/.
 #
-# Utility scripts written to ~/.local/bin, which is on $PATH.
-#
-# `home.file` with `executable = true` and inline `text` is the simple way to
-# manage a small script. Longer ones live in raw/scripts/ and are pulled in with
-# `source` instead.
-#
-# Two things about Nix's '' … '' strings, which bite when editing these:
-# `''${` is how you write a literal `${` (otherwise Nix interpolates it), and
-# `${pkgs.foo}/bin/foo` expands to a store path, which is why some commands are
-# fully qualified and others rely on PATH.
+# Those run by systemd timers use full store paths, since a user service gets a
+# much smaller PATH than a shell.
 
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 let
-  # Used by the -personal wrappers at the bottom of the file.
-  #
-  # When ~/Personal is locked the path still exists as an empty directory, so a
-  # wrapper that ran anyway would write an unencrypted config there — which then
-  # disappears behind the real mount next time it's unlocked. Refuse instead.
-  requireVault = cmd: ''
-    ${pkgs.util-linux}/bin/mountpoint -q "$HOME/Personal" || {
-      echo "${cmd}: ~/Personal is locked — run 'unlock-personal' first." >&2
-      exit 1
-    }
-  '';
+  requireVault = import ./_require-vault.nix { inherit pkgs; };
 in
 {
   home.file = {
@@ -49,10 +29,10 @@ in
         mkdir -p "$dir"
         file="$dir/Screenshot from $(date '+%Y-%m-%d %H-%M-%S').png"
         case "$1" in
-          full) grim "$file" ;;
+          full) grim "$file" || exit 1 ;;
           # slurp exits non-zero on Escape, so bail out without writing.
           *)    geom=$(slurp) || exit 0
-                grim -g "$geom" "$file" ;;
+                grim -g "$geom" "$file" || exit 1 ;;
         esac
         wl-copy --type image/png < "$file"
         notify-send -i "$file" "Screenshot saved" "$file"
@@ -180,12 +160,6 @@ in
           ssh-add "$key" 2>/dev/null
         done
       '';
-    };
-
-    # Body lives in raw/scripts/ so home/tty.nix can share it.
-    ".local/bin/git-mkversion" = {
-      executable = true;
-      source = ../raw/scripts/git-mkversion.sh;
     };
 
     # Pick a niri workspace from a tofi list and jump to it. Each line shows
@@ -319,9 +293,6 @@ in
     # onedrive-sync-ifidle unit, not here.
     #
     # flock stops a manual run and a timer run overlapping.
-    #
-    # Full store paths because systemd timers run with a much smaller PATH than
-    # an interactive shell — onedrive isn't on the login PATH at all.
     ".local/bin/onedrive-sync" = {
       executable = true;
       text = ''
@@ -337,6 +308,7 @@ in
           ${pkgs.libnotify}/bin/notify-send -a OneDrive "OneDrive sync" "Finished ✓"
         else
           ${pkgs.libnotify}/bin/notify-send -u critical -a OneDrive "OneDrive sync" "Failed ✗ — journalctl --user -u 'onedrive-sync*'"
+          exit 1
         fi
       '';
     };

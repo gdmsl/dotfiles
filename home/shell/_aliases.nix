@@ -1,21 +1,15 @@
-# ╔══════════════════════════════════════════════════════════════════════════════╗
-# ║  _aliases.nix — Shell aliases shared across fish, bash and zsh             ║
-# ╚══════════════════════════════════════════════════════════════════════════════╝
+# Aliases shared by fish, bash and zsh: a plain attrset, not a module.
 #
-# Not a Home Manager module — a plain attrset that fish.nix, bash.nix and
-# zsh.nix each import, so the list isn't written three times.
+#   commands   fish abbreviations (the real command shows before you run it),
+#              aliases in bash and zsh
+#   listing    aliases everywhere, to keep the eza flags off the command line
 #
-#   commands   short shortcuts. Fish installs these as abbreviations, which
-#              expand as you type so you can see and edit the real command;
-#              bash and zsh get plain aliases.
-#   listing    long eza invocations. Always aliases, never abbreviations —
-#              expanding them would fill the line with flags.
-#
-# Add here for all three shells, or in one shell's own module for just that one.
+# unlock-personal / lock-personal are in ../personal-vault.nix, as they differ
+# per machine.
 
 {
   commands = {
-    # Files & directories — safer defaults
+    # Files & directories
     mv = "mv -iv";
     cp = "cp -riv";
     mkdir = "mkdir -vp";
@@ -49,12 +43,11 @@
     fda = "fd -IH";
     rga = "rg -uu";
 
-    # Hardware info — readable defaults. In fish these expand inline as
-    # abbreviations, so you can edit the flags before running.
-    inxi = "inxi -Fxxxz";   # full report (-z redacts MACs/IPs)
-    lshw = "lshw -short";   # brief table (prepend sudo for full detail)
-    lspci = "lspci -tv";    # tree view with verbose device names
-    lsusb = "lsusb -tv";    # tree view of USB topology
+    # Hardware info
+    inxi = "inxi -Fxxxz"; # -z redacts MACs and IPs
+    lshw = "lshw -short"; # sudo for full detail
+    lspci = "lspci -tv";
+    lsusb = "lsusb -tv";
 
     # systemctl
     s = "systemctl";
@@ -79,9 +72,6 @@
     pal = "paru -Q";
     paf = "paru -Ql";
     pao = "paru -Qo";
-
-    # unlock-personal / lock-personal are in ../personal-vault.nix — they
-    # differ per machine, which needs the module system this file doesn't have.
   };
 
   listing = {
