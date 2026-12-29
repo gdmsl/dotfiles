@@ -1,0 +1,44 @@
+% tables, csv, tsv
+
+# Print a CSV/TSV as a bordered table, first 100 rows
+xan view <file>
+
+# Print every row of a CSV/TSV, in a pager
+xan view --all --pager <file>
+
+# Print tab-separated output of a command as a table (no header row)
+<command> | xan view --no-headers --delimiter "$(printf '\t')"
+
+# Show the column names of a CSV/TSV
+xan headers <file>
+
+# Keep only some columns, comma-separated
+xan select <columns> <file> | xan view
+
+# Keep the rows where a column has a value
+xan filter '<column> eq "<value>"' <file> | xan view
+
+# Sort a CSV/TSV by a column (add -N for numbers, -R to reverse)
+xan sort --select <column> <file> | xan view
+
+# Count how often each value of a column appears
+xan frequency --select <column> <file> | xan view
+
+# Summarise every column: type, min, max, mean
+xan stats <file> | xan view
+
+# Convert a CSV/TSV to JSON
+xan to json <file>
+
+# Print a CSV as aligned columns without borders, first 25 rows
+tidy-viewer <file>
+
+# Print a TSV as aligned columns without borders
+tidy-viewer --delimiter "$(printf '\t')" <file>
+
+# Browse a table full screen: CSV, TSV, Parquet, JSON, SQLite, Excel (tabiew, Q or :q quits)
+tw <file>
+
+$ file: fd --type f -e csv -e tsv -e parquet -e json -e jsonl -e db -e sqlite -e xlsx
+$ column: xan headers --just-names <file>
+$ columns: xan headers --just-names <file> --- --multi --map "paste -sd, -"
