@@ -255,17 +255,22 @@
     # one. The model is space-padded, so the glob matters — an exact match just
     # never fires. Matching on vendor+model keeps it off every other disk.
     ACTION=="add|change", SUBSYSTEM=="scsi_disk", ATTRS{vendor}=="CT500P3P", ATTRS{model}=="SSD8*", ATTR{provisioning_mode}="unmap"
-
-    # NuPhy keyboards: let the wheel group talk to them, so VIA / Vial work
-    # without sudo. ATTRS{} walks up the tree, matching every interface under
-    # the device.
-    ATTRS{idVendor}=="19f5", MODE="0666", GROUP="wheel"
-
-    # Let every user reach hidraw devices, which is what VIA in the browser
-    # needs. The mode is what grants access: `uaccess` has no effect here,
-    # since logind applies it in 73-seat-late.rules, before this file.
-    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", MODE="0666", TAG+="uaccess", TAG+="udev-acl"
   '';
+
+  # Raw HID can carry keystrokes, so only the user at the machine gets it, and
+  # only for the devices that need it. Another VIA keyboard needs its own line.
+  # KERNELS matches bus:vendor:product, over USB and Bluetooth alike.
+  #
+  # Not in extraRules: `uaccess` only works in a file sorted before
+  # 73-seat-late.rules.
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-hidraw.rules" ''
+      # NuPhy, for VIA in the browser
+      SUBSYSTEM=="hidraw", KERNELS=="*:19F5:*", TAG+="uaccess"
+      # Logitech, for Solaar
+      SUBSYSTEM=="hidraw", KERNELS=="*:046D:*", TAG+="uaccess"
+    '')
+  ];
 
   # Bluetooth after resume: the adapter re-enumerates and its firmware
   # sometimes wedges, so restarting bluetoothd alone isn't enough — it binds
