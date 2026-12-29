@@ -31,6 +31,7 @@
     ./shell/direnv.nix          # direnv + nix-direnv
     ./shell/navi.nix            # navi cheatsheets (raw/cheats)
     ./git.nix                   # Git config, delta pager, aliases
+    ./ssh.nix                   # SSH client settings
     ./terminal/kitty.nix        # Kitty terminal emulator
     ./terminal/tmux.nix         # tmux multiplexer
     ./terminal/zellij.nix       # Zellij multiplexer
@@ -145,5 +146,17 @@
     # encrypted. It also means the target has to exist at that exact path.
     ".local/share/TelegramDesktop".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Personal/.local/share/TelegramDesktop";
     ".config/discord".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Personal/.config/discord";
-  };
+  }
+  # The ssh-agent only loads keys it finds in ~/.ssh, so the ones in the vault
+  # are linked there.
+  // lib.genAttrs [
+    ".ssh/id_rsa"
+    ".ssh/id_rsa.pub"
+    ".ssh/id_mldsa44_ed25519"
+    ".ssh/id_mldsa44_ed25519.pub"
+    ".ssh/id_rsa.forstrasbourgsake"
+    ".ssh/id_rsa.forstrasbourgsake.pub"
+  ] (path: {
+    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/Personal/${path}";
+  });
 }

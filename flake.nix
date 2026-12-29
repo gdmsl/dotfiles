@@ -297,7 +297,7 @@
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-backup";
             home-manager.extraSpecialArgs = { inherit inputs dotfilesPath; };
-            home-manager.users.gdmsl.imports = [ ./home/tty.nix ];
+            home-manager.users.gdmsl.imports = [ ./home/tty.nix ./home/ssh.nix ];
           }
         ];
       };

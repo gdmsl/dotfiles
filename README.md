@@ -130,6 +130,7 @@ home/
   scripts.nix               scripts installed to ~/.local/bin
   services.nix              systemd user services and timers
   personal-vault.nix        unlock-personal / lock-personal
+  ssh.nix                   SSH client settings; host entries stay out of the repo
   xdg.nix                   MIME types, default apps, user directories
   git.nix, firefox.nix, libreoffice.nix
   shell/                    fish (primary), bash, zsh, starship, atuin, direnv
