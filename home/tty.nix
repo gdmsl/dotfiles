@@ -105,6 +105,9 @@ in
     bottom        # htop alternative (system monitor)
     direnv        # auto-load env vars when entering a directory
     jq            # JSON processor (query, filter, transform)
+    xan           # CSV/TSV toolkit (try: xan view)
+    tidy-viewer   # CSV/TSV pretty printer
+    tabiew        # CSV/TSV viewer with SQL queries (command: tw)
     glow          # terminal markdown renderer (pager + TUI browser)
     mdcat         # inline markdown for the terminal
     unzip

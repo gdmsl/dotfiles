@@ -115,6 +115,9 @@ in
     (glances.overridePythonAttrs { doCheck = false; })
     direnv        # auto-load env vars when entering a directory
     jq            # JSON processor (query, filter, transform)
+    xan           # CSV/TSV toolkit (try: xan view)
+    tidy-viewer   # CSV/TSV pretty printer
+    tabiew        # CSV/TSV viewer with SQL queries (command: tw)
     ffmpeg        # audio/video transcoding
     exiftool      # read/write media metadata
     sox           # audio CLI toolkit: `rec -V out.wav` records the mic with a
