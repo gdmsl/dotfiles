@@ -517,6 +517,8 @@
   # agent that answers them is in home/services.nix. gnome-keyring stores
   # passwords and SSH keys.
   security.polkit.enable = true;
+  # Setuid pkexec is opt-in; ventoy-gui needs it to elevate.
+  security.polkit.enablePkexecWrapper = true;
   services.gnome.gnome-keyring.enable = true;
 
   # ── Fingerprint reader (Goodix 27c6:659a) ───────────────────────────────
