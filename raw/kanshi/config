@@ -4,8 +4,8 @@ profile qperfect {
 }
 
 profile home {
-    output "Lenovo Group Limited L27q-35 URB55TC4" mode 2560x1440@59.95 position 1920,0 scale 1
-    output eDP-1 enable mode 1920x1200@60.0 scale 1 position 0,240
+    output "Lenovo Group Limited L27q-35 URB55TC4" mode 2560x1440@59.95 position 0,0 scale 1
+    output eDP-1 enable mode 1920x1200@60.0 scale 1 position 2560,240
 }
 
 profile home-nolid {
