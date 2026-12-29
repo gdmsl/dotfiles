@@ -143,8 +143,10 @@ in
   # as its first argument and works out which by trying to parse it, and the
   # id is the only one of the three guaranteed to hit a single entry — so
   # printing it means every ambiguous result carries its own fix. Leading with
-  # it also lines the name column up, since a UUID is always 36 characters
-  # wide and the names after it therefore all start at the same tab stop.
+  # it also puts the thing to copy in the same place on every line.
+  #
+  # rbw separates fields with bare tabs, so `column` lays them out as a table
+  # and adds the header.
   programs.fish.shellAbbrs = {
     # `--fields` defaults to name alone, which is exactly the half that isn't
     # unique when two entries share it. The username comes along because it is
@@ -152,7 +154,9 @@ in
     rbw-search = {
       name = "search";
       command = [ "rbw" "rbwp" ];
-      expansion = "search --fields id,name,user";
+      # The cursor lands on the %, where the search term goes.
+      setCursor = true;
+      expansion = "search --fields id,name,user % | column -ts \\t -N ID,NAME,USER";
     };
 
     # Browsing the whole vault rather than looking one thing up, so the folder
@@ -160,7 +164,7 @@ in
     rbw-ls = {
       name = "ls";
       command = [ "rbw" "rbwp" ];
-      expansion = "ls --fields id,name,user,folder";
+      expansion = "ls --fields id,name,user,folder | column -ts \\t -N ID,NAME,USER,FOLDER";
     };
   };
 }
