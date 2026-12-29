@@ -27,13 +27,18 @@ let
 
   # Mount, then start the services whose state lives inside the vault:
   # Syncthing's config directory is in there, and the ssh-agent socket is
-  # restarted so it picks up keys from it.
+  # restarted so it picks up keys from it. The headless profile has neither, so
+  # there it only mounts.
   gocryptfsCommands = {
     unlock-personal =
       "gocryptfs ~/.personal-encrypted ~/Personal"
-      + " && systemctl --user start syncthing"
-      + " && systemctl --user restart gcr-ssh-agent.socket";
-    lock-personal = "systemctl --user stop syncthing; fusermount -u ~/Personal";
+      + lib.optionalString config.services.syncthing.enable (
+        " && systemctl --user start syncthing"
+        + " && systemctl --user restart gcr-ssh-agent.socket"
+      );
+    lock-personal =
+      lib.optionalString config.services.syncthing.enable "systemctl --user stop syncthing; "
+      + "fusermount -u ~/Personal";
   };
 
   # Nothing to unlock: the container is already open, because the home

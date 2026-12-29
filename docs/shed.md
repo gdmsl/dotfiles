@@ -53,6 +53,26 @@ Ctrl+Alt+F2 gives a local login if you need one.
 6. After the reboot: `sudo tailscale up`, then log in to Claude Code once
    inside the `work` session.
 
+## The encrypted vault
+
+`~/Personal` is a gocryptfs vault of its own, separate from yara's and not
+synced with it. Create it once, while `~/Personal` is empty:
+
+```bash
+mkdir -p ~/.personal-encrypted ~/Personal
+gocryptfs -init ~/.personal-encrypted     # prints a master key, save it elsewhere
+```
+
+After every boot, unlock it before starting work that needs it:
+
+```bash
+unlock-personal
+lock-personal
+```
+
+It stays mounted after you disconnect. While it's mounted, anything running as
+gdmsl can read it, the coding agents included.
+
 ## Rebuilding
 
 ```bash
