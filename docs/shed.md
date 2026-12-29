@@ -27,18 +27,26 @@ Ctrl+Alt+F2 gives a local login if you need one.
 1. Boot it from the nomad SSD (or any NixOS installer). Before installing, check
    that the touchscreen works and that folding it into tablet mode turns the
    keyboard off (`libinput debug-events` shows a switch event).
-2. Partition the internal disk and mount it at `/mnt`. With labels `nixos` (root)
-   and `boot` (ESP) the placeholder in `shed-hardware.nix` already matches.
-3. Replace `system/shed-hardware.nix` with the output of
-   `nixos-generate-config --show-hardware-config --root /mnt`, keeping the boot
-   loader lines.
-4. Install:
+2. Install NixOS with the graphical installer, with disk encryption and swap
+   turned on, and reboot into it.
+3. Clone this repo to `~/dotfiles` and update the UUIDs in
+   `system/shed-hardware.nix` from `nixos-generate-config --show-hardware-config`.
+   That output leaves out the LUKS device behind swap; the installer writes it to
+   `/etc/nixos/configuration.nix`.
+4. Copy the Aptos zip into `third-party/` and add it to the store, or the build
+   fails (see `third-party/README.md`):
 
    ```bash
-   sudo nixos-install --flake ~/dotfiles#shed --root /mnt
+   third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
    ```
 
-5. After the first boot: `sudo tailscale up`, then log in to Claude Code once
+5. Apply the config and reboot:
+
+   ```bash
+   sudo nixos-rebuild boot --flake ~/dotfiles#shed
+   ```
+
+6. After the reboot: `sudo tailscale up`, then log in to Claude Code once
    inside the `work` session.
 
 ## Rebuilding
@@ -54,6 +62,10 @@ sessions survive it. Run `systemctl --user restart tmux-work` to pick up a new
 tmux, which ends every session inside.
 
 ## Power
+
+The disk is encrypted, so every boot waits for the passphrase at the keyboard.
+After a reboot or a power cut, shed isn't reachable over SSH until someone types
+it.
 
 The lid and power button do nothing (a long press still powers off), and
 sleep and hibernation are disabled. The battery is held at about 60% through
