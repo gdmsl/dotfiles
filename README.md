@@ -43,6 +43,7 @@ something breaks:
 - [`docs/yara.md`](docs/yara.md) — the laptop
 - [`docs/nomad.md`](docs/nomad.md) — the portable SSD, including a full reinstall
 - [`docs/standalone.md`](docs/standalone.md) — Home Manager on a machine you don't own
+- [`docs/ssh.md`](docs/ssh.md) — SSH keys, host config, setting up a new machine
 
 ## Everyday commands
 
