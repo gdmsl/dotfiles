@@ -202,14 +202,16 @@
       # ── UI ───────────────────────────────────────────────────────────
       statusline.lualine.enable = true;       # status bar at the bottom
 
-      # ui2: Neovim 0.12's built-in message and cmdline UI (experimental).
+      # ui2: Neovim's built-in message and cmdline UI (experimental).
       # Messages show in a small window in the bottom-right corner and fade
       # out, so there is no hit-enter prompt. `:messages` opens the full
       # history as a normal buffer.
-      ui.ui2 = {
-        enable = true;
-        setupOpts.msg.targets = "msg";
-      };
+      #
+      # Called directly because nvf's `ui.ui2` module always passes
+      # `msg.msg.timeout` and `msg.cmd.height`, which Neovim 0.13 rejects.
+      luaConfigRC.ui2 = ''
+        require("vim._core.ui2").enable({ msg = { targets = "msg" } })
+      '';
 
       tabline.nvimBufferline = {
         enable = true;                        # buffer tabs at the top
