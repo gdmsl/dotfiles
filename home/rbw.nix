@@ -75,6 +75,7 @@ let
       # the name only resolves on the LAN: away from home `rbwp sync` fails,
       # while `rbwp get` keeps answering out of the cache.
       base_url = "https://vault.home.arpa/";
+      sso_id = null; # signs in with the master password alone
     })
   );
 in
@@ -108,6 +109,11 @@ in
     settings = {
       email = "guido.masella@qperfect.io";
       base_url = "https://vault.qperfect.io/";
+
+      # The server only accepts SSO sign-in, so `rbw login` opens the browser
+      # as well as asking for the master password. This id is Vaultwarden's
+      # fixed placeholder: it has a single SSO provider and nothing to look up.
+      sso_id = "00000000-01DC-01DC-01DC-000000000000";
 
       # Seconds the agent holds the key before asking again, and seconds
       # between background syncs. Both are rbw's own defaults, spelled out
