@@ -254,7 +254,7 @@
       };
 
       # ── Always-on agent box ─────────────────────────────────────────────
-      # ThinkBook 14s Yoga that runs Claude Code sessions in tmux, reached
+      # ThinkBook 14s Yoga that runs Claude Code sessions in zellij, reached
       # over SSH, with its touchscreen on the wall as a read-only view.
       # It shares ./system with yara but gets the headless home profile, so
       # the shell and editor match without any desktop on top. See

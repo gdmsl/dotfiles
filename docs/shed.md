@@ -1,7 +1,7 @@
 # shed — the always-on agent box
 
 A ThinkBook 14s Yoga that stays on around the clock and runs Claude Code
-sessions in tmux. You work on it over SSH; its touchscreen, folded into tablet
+sessions in zellij. You work on it over SSH; its touchscreen, folded into tablet
 mode and hung on the wall, shows the sessions but takes no input.
 
 Host config is in `system/shed.nix`, disks and boot drivers in
@@ -11,15 +11,19 @@ Host config is in `system/shed.nix`, disks and boot drivers in
 ## Working on it
 
 ```bash
-ssh -t shed tmux new -A -s work     # attach to the work session (or create it)
-mosh shed -- tmux new -A -s work    # same, over a flaky connection
+ssh -t shed zellij attach -c work     # attach to the work session (or create it)
+mosh shed -- zellij attach -c work    # same, over a flaky connection
 ```
 
-The `work` session is started at boot by the `tmux-work` user service, so it's
-there even if nobody has logged in. Open one tmux window per Claude session.
+The `work` session is started at boot by the `zellij-work` user service, so it's
+there even if nobody has logged in. Open one zellij tab per Claude session.
 
-The wall screen is `tmux attach -r -t work` in a full-screen terminal: it
-follows whichever window is active and ignores the keyboard and touch.
+Detach with Ctrl+o d. On shed Ctrl+q detaches too, instead of ending the session
+and everything in it.
+
+The wall screen is `zellij watch work` in a full-screen terminal: it follows the
+active tab and ignores the keyboard and touch. After a boot it stays blank until
+someone attaches for the first time.
 Ctrl+Alt+F2 gives a local login if you need one.
 
 ## Installing
@@ -57,9 +61,9 @@ sudo nixos-rebuild switch --flake ~/dotfiles#shed
 nixos-rebuild switch --flake ~/dotfiles#shed --target-host shed --sudo
 ```
 
-A rebuild leaves the tmux server running, even when the service changed, so
-sessions survive it. Run `systemctl --user restart tmux-work` to pick up a new
-tmux, which ends every session inside.
+A rebuild leaves the zellij server running, even when the service changed, so
+sessions survive it. Run `systemctl --user restart zellij-work` to pick up a new
+zellij, which ends every session inside.
 
 ## Power
 

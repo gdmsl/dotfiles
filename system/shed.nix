@@ -5,10 +5,10 @@
 # An always-on box for long-running Claude Code sessions. You work on it over
 # SSH; its own touchscreen hangs on the wall and only shows what's going on.
 #
-#   - tmux keeps a session called "work" running from boot, with or without
-#     anyone logged in. Attach with `ssh -t shed tmux new -A -s work`.
+#   - zellij keeps a session called "work" running from boot, with or without
+#     anyone logged in. Attach with `ssh -t shed zellij attach -c work`.
 #   - The screen shows that session read-only: greetd starts cage (a kiosk
-#     compositor) with one foot terminal running `tmux attach -r`. A keyboard
+#     compositor) with one foot terminal running `zellij watch`. A keyboard
 #     or touch on the device can't type into it.
 #   - It never sleeps, and the lid and power button do nothing.
 #
@@ -19,17 +19,14 @@
 { config, lib, pkgs, ... }:
 
 let
-  # The same tmux as the user's, so client and server always speak the same
+  # The same zellij as the user's, so client and server always speak the same
   # protocol version.
-  tmux = config.home-manager.users.gdmsl.programs.tmux.package;
+  zellij = "${config.home-manager.users.gdmsl.programs.zellij.package}/bin/zellij";
 
-  # tmux starts as a user service and may not be up yet when the screen is.
-  # TMUX_TMPDIR matches what home-manager sets in login shells (secureSocket),
-  # or the screen and your SSH sessions would each find a different server.
+  # zellij starts as a user service and may not be up yet when the screen is.
   wall = pkgs.writeShellScript "shed-wall" ''
-    export TMUX_TMPDIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-    until ${tmux}/bin/tmux has-session -t work 2>/dev/null; do sleep 2; done
-    exec ${tmux}/bin/tmux attach-session -r -t work
+    until ${zellij} list-sessions --short 2>/dev/null | grep -qx work; do sleep 2; done
+    exec ${zellij} watch work
   '';
 in
 {
@@ -37,26 +34,37 @@ in
 
   # ── Sessions ────────────────────────────────────────────────────────────
   # Lingering starts the user's systemd manager at boot instead of at login,
-  # so the tmux service below runs without anyone logged in.
+  # so the zellij service below runs without anyone logged in.
   users.users.gdmsl.linger = true;
 
-  home-manager.users.gdmsl.systemd.user.services.tmux-work = {
-    Unit = {
-      Description = "tmux server with the work session";
-      # Otherwise a rebuild that changes this unit (a tmux update is enough)
-      # restarts it and kills every session inside.
-      X-SwitchMethod = "keep-old";
+  home-manager.users.gdmsl = {
+    systemd.user.services.zellij-work = {
+      Unit = {
+        Description = "zellij server with the work session";
+        # Otherwise a rebuild that changes this unit (a zellij update is enough)
+        # restarts it and kills everything inside.
+        X-SwitchMethod = "keep-old";
+      };
+      Service = {
+        Type = "forking";
+        # The popups would sit on the wall screen, where nothing can close them.
+        ExecStart = "${zellij} attach --create-background work options --show-release-notes false --show-startup-tips false";
+        ExecStop = "-${zellij} kill-session work";
+        # Panes inherit these, and a service has no terminal to get them from.
+        Environment = [ "TERM=xterm-256color" "COLORTERM=truecolor" ];
+        # Closing the last pane ends the server; start a fresh "work" session.
+        Restart = "always";
+      };
+      Install.WantedBy = [ "default.target" ];
     };
-    Service = {
-      Type = "forking";
-      ExecStart = "${tmux}/bin/tmux new-session -d -s work";
-      ExecStop = "${tmux}/bin/tmux kill-server";
-      # %t is the user's runtime dir; see the TMUX_TMPDIR note on `wall`.
-      Environment = "TMUX_TMPDIR=%t";
-      # Closing the last window ends the server; start a fresh "work" session.
-      Restart = "always";
-    };
-    Install.WantedBy = [ "default.target" ];
+
+    # Ctrl+q normally ends the session and everything running in it. Here it
+    # only detaches.
+    xdg.configFile."zellij/config.kdl".source = lib.mkForce (
+      pkgs.writeText "zellij-config.kdl" (
+        builtins.replaceStrings [ "Quit;" ] [ "Detach;" ] (builtins.readFile ../raw/zellij/config.kdl)
+      )
+    );
   };
 
   # ── Screen ──────────────────────────────────────────────────────────────
