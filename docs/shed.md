@@ -57,9 +57,20 @@ Ctrl+Alt+F2 gives a local login if you need one.
 
 ```bash
 sudo nixos-rebuild switch --flake ~/dotfiles#shed
-# or from another machine
-nixos-rebuild switch --flake ~/dotfiles#shed --target-host shed --sudo
 ```
+
+Or from another machine, once shed has been rebuilt from this repo the first
+time (that's what turns on its SSH server):
+
+```bash
+make deploy shed                       # reaches it by name
+make deploy shed HOST=192.168.1.50     # or at any SSH host: IP, hostname, alias
+```
+
+It asks for gdmsl's sudo password on shed, builds there and activates. If shed
+can't be reached afterwards, or a service fails to start, it goes back to the
+previous config by itself. The working tree is deployed as it is, including
+uncommitted changes to tracked files.
 
 A rebuild leaves the zellij server running, even when the service changed, so
 sessions survive it. Run `systemctl --user restart zellij-work` to pick up a new

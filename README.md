@@ -115,6 +115,7 @@ are linked into place with `xdg.configFile`. Third-party tools not in nixpkgs
 
 ```
 flake.nix                   inputs, and the four outputs above
+Makefile                    build a host, deploy it over SSH
 system/
   default.nix               shared: users, networking, services, fonts, security
   hardware.nix              yara: boot, LUKS, filesystems, swap

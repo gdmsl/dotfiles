@@ -61,6 +61,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # deploy-rs: pushes a NixOS config to another machine over SSH and rolls it
+    # back if that machine stops answering. See the Makefile.
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Home Manager: manages dotfiles and user-level programs declaratively.
     # `inputs.nixpkgs.follows = "nixpkgs"` ensures it uses our nixpkgs above.
     home-manager = {
@@ -133,6 +140,18 @@
   outputs = { self, nixpkgs, nixos-hardware, home-manager, noctalia, ... }@inputs:
     let
       system = "x86_64-linux";
+
+      # deploy-rs's own lib with nixpkgs' prebuilt package, so nothing gets
+      # compiled from source.
+      deployLib = (nixpkgs.legacyPackages.${system}.appendOverlays [
+        inputs.deploy-rs.overlays.default
+        (final: prev: {
+          deploy-rs = {
+            inherit (nixpkgs.legacyPackages.${system}) deploy-rs;
+            inherit (prev.deploy-rs) lib;
+          };
+        })
+      ]).deploy-rs.lib;
 
       # We need a pkgs with `allowUnfreePredicate` baked in so the standalone
       # home-manager paths (gdmsl, gdmsl-tty) can install unfree CLIs/apps
@@ -282,6 +301,26 @@
           }
         ];
       };
+
+      # `make deploy <name>` applies one of these configs over SSH.
+      #
+      # Everything running as gdmsl includes the coding agents, so root stays
+      # behind a password: deploy-rs asks for it instead of relying on
+      # passwordless sudo. Building on the target avoids making gdmsl a trusted
+      # Nix user there, which would amount to the same thing.
+      deploy.nodes = nixpkgs.lib.genAttrs [ "yara" "nomad" "shed" ] (host: {
+        hostname = host;
+        sshUser = "gdmsl";
+        remoteBuild = true;
+        interactiveSudo = true;
+        profiles.system = {
+          user = "root";
+          path = deployLib.activate.nixos self.nixosConfigurations.${host};
+        };
+      });
+
+      # The CLI from the same nixpkgs as the activation wrapper above.
+      packages.${system}.deploy-rs = nixpkgs.legacyPackages.${system}.deploy-rs;
 
       # ── Standalone Home Manager ─────────────────────────────────────────
       # For use on machines where you don't control the NixOS system config
