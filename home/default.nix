@@ -54,7 +54,7 @@
     ./xdg.nix                   # XDG MIME types and default apps
     ./scripts.nix               # custom scripts in ~/.local/bin
     ./personal-vault.nix        # unlock-personal / lock-personal (~/Personal)
-    ./rbw.nix                   # rbw, CLI client for the Vaultwarden instance
+    ./rbw.nix                   # rbw (work) and rbwp (personal), Vaultwarden CLI
     ./hub.nix                   # hub, terminal homepage (status + searchable index)
   ];
 

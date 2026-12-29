@@ -33,7 +33,7 @@ in
     ./shell/direnv.nix       # per-directory env loader
     ./shell/navi.nix         # navi cheatsheets (raw/cheats)
     ./personal-vault.nix     # unlock-personal / lock-personal (~/Personal)
-    ./rbw.nix                # rbw, CLI client for the Vaultwarden instance
+    ./rbw.nix                # rbw (work) and rbwp (personal), Vaultwarden CLI
     ./ai.nix                 # AI coding agents (claude-code, codex, …)
 
     # Editor / VCS / multiplexers

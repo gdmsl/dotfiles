@@ -37,7 +37,7 @@ personal AI CLI configs. It isn't mounted at login:
 
 ```bash
 unlock-personal      # mount it and start Syncthing
-lock-personal        # stop Syncthing and unmount
+lock-personal        # stop Syncthing and the rbwp agent, and unmount
 ```
 
 Quite a few things depend on it being mounted — XDG Documents and Pictures point

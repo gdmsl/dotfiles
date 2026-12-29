@@ -29,6 +29,9 @@ let
   # Syncthing's config directory is in there, and the ssh-agent socket is
   # restarted so it picks up keys from it. The headless profile has neither, so
   # there it only mounts.
+  #
+  # Locking also stops rbwp's agent (rbw.nix), whose log files are open in the
+  # vault and would keep it busy.
   gocryptfsCommands = {
     unlock-personal =
       "gocryptfs ~/.personal-encrypted ~/Personal"
@@ -38,7 +41,7 @@ let
       );
     lock-personal =
       lib.optionalString config.services.syncthing.enable "systemctl --user stop syncthing; "
-      + "fusermount -u ~/Personal";
+      + "rbwp stop-agent; fusermount -u ~/Personal";
   };
 
   # Nothing to unlock: the container is already open, because the home
