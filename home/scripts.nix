@@ -5,9 +5,6 @@
 
 { pkgs, ... }:
 
-let
-  requireVault = import ./_require-vault.nix { inherit pkgs; };
-in
 {
   home.file = {
     # Screenshot to a file and the clipboard, with no annotation step (the
@@ -332,95 +329,6 @@ in
         ${pkgs.procps}/bin/pgrep -f 'share/logseq/resources/app' >/dev/null && exit 1  # Logseq
         ${pkgs.procps}/bin/pgrep -x soffice.bin                    >/dev/null && exit 1  # LibreOffice
         exit 0
-      '';
-    };
-
-    # ── Personal-account wrappers for the AI CLIs ─────────────────────────
-    # Same binaries as the bare `claude` / `codex` / `ant` / `agy`, but with their
-    # config inside ~/Personal. Bare command is the work account, `-personal` is
-    # the personal one; they share no credentials or history and can run side by
-    # side. Each needs its own login once.
-
-    # These read their config directory from an environment variable, so
-    # redirecting them is a one-liner.
-    ".local/bin/claude-personal" = {
-      executable = true;
-      text = ''
-        #!/bin/sh
-        ${requireVault "claude-personal"}
-        export CLAUDE_CONFIG_DIR="$HOME/Personal/.claude"
-        # Separate mempalace store; its MCP server inherits this from claude.
-        export MEMPALACE_PALACE_PATH="$HOME/Personal/.mempalace/palace"
-        mkdir -p "$CLAUDE_CONFIG_DIR" "$MEMPALACE_PALACE_PATH"
-        exec ${pkgs.claude-code}/bin/claude "$@"
-      '';
-    };
-
-    ".local/bin/codex-personal" = {
-      executable = true;
-      text = ''
-        #!/bin/sh
-        ${requireVault "codex-personal"}
-        export CODEX_HOME="$HOME/Personal/.codex"
-        mkdir -p "$CODEX_HOME"
-        exec ${pkgs.codex}/bin/codex "$@"
-      '';
-    };
-
-    ".local/bin/ant-personal" = {
-      executable = true;
-      text = ''
-        #!/bin/sh
-        ${requireVault "ant-personal"}
-        export ANTHROPIC_CONFIG_DIR="$HOME/Personal/.config/anthropic"
-        mkdir -p "$ANTHROPIC_CONFIG_DIR"
-        exec ${pkgs.callPackage ./pkgs/ant.nix { }}/bin/ant "$@"
-      '';
-    };
-
-    # antigravity-cli has no such variable — it hardcodes its config location,
-    # and that location is ~/.gemini: it writes ~/.gemini/config and
-    # ~/.gemini/antigravity-cli, inheriting the directory from the gemini-cli it
-    # replaced. So this keeps using the same vault directory, and a login made
-    # under the old gemini-personal still applies.
-    #
-    # Overriding $HOME would also hide the git identity and SSH keys from
-    # anything it shells out to, so instead bubblewrap swaps just that one
-    # directory: --dev-bind passes the filesystem through unchanged, then --bind
-    # puts the vault copy over ~/.gemini.
-    #
-    # That swap only exists inside this process and its children, so a plain
-    # `agy` elsewhere still sees the real directory.
-    ".local/bin/antigravity-personal" = {
-      executable = true;
-      text = ''
-        #!/bin/sh
-        ${requireVault "antigravity-personal"}
-        dir="$HOME/Personal/.gemini"
-        # bwrap needs both paths to exist before binding one over the other.
-        mkdir -p "$dir" "$HOME/.gemini"
-        exec ${pkgs.bubblewrap}/bin/bwrap \
-          --dev-bind / / \
-          --bind "$dir" "$HOME/.gemini" \
-          -- ${pkgs.antigravity-cli}/bin/agy "$@"
-      '';
-    };
-
-    # Forgejo CLI. Personal-only, so it's plain `fj` with no work counterpart.
-    # Its logins (keys.json) live in ~/.local/share/forgejo-cli, a hardcoded
-    # path, so this swaps in the vault copy the same way antigravity-personal
-    # does.
-    ".local/bin/fj" = {
-      executable = true;
-      text = ''
-        #!/bin/sh
-        ${requireVault "fj"}
-        dir="$HOME/Personal/.local/share/forgejo-cli"
-        mkdir -p "$dir" "$HOME/.local/share/forgejo-cli"
-        exec ${pkgs.bubblewrap}/bin/bwrap \
-          --dev-bind / / \
-          --bind "$dir" "$HOME/.local/share/forgejo-cli" \
-          -- ${pkgs.forgejo-cli}/bin/fj "$@"
       '';
     };
 

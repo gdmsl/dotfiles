@@ -204,6 +204,7 @@
           home.imports = [
             ./home/tty.nix
             ./home/ssh.nix
+            ./home/antigravity.nix
           ];
         };
       };

@@ -12,6 +12,7 @@ in
   imports = [
     ./common.nix # shared with the headless profile
     ./packages.nix
+    ./antigravity.nix # agy, antigravity-personal
     ./ssh.nix
     ./terminal/kitty.nix
     ./editor/neovide.nix

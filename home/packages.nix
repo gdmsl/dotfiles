@@ -167,10 +167,6 @@ in
     spotify
     logseq
 
-    # Desktop-only, unlike the agents in ai.nix: its prebuilt binary needs the
-    # PCLMUL CPU instruction, which some servers lack, and then the build fails.
-    antigravity-cli # Google's agent CLI (the `agy` command)
-
     # ── GNOME keyring / secrets ───────────────────────────────────────────
     gnome-keyring # secrets daemon
     seahorse # GUI for managing keyring secrets

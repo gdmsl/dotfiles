@@ -64,7 +64,7 @@ let
     }
   ];
   # Where each Claude Code / Codex setup keeps its state; see the
-  # -personal wrappers in scripts.nix.
+  # -personal wrappers in personal-wrappers.nix.
   claudeDirs = {
     claude = "${home}/.claude";
     claude-personal = "${home}/Personal/.claude";

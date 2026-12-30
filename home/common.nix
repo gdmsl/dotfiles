@@ -20,6 +20,7 @@
     ./ai.nix # coding agents
     ./personal-vault.nix # unlock-personal / lock-personal
     ./rbw.nix # Vaultwarden CLI: rbw (work), rbwp (personal)
+    ./personal-wrappers.nix # claude-personal, codex-personal, fj, …
   ];
 
   # ── Identity ────────────────────────────────────────────────────────────

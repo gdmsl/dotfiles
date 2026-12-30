@@ -6,7 +6,8 @@ mode and hung on the wall, shows the sessions but takes no input.
 
 Host config is in `system/shed.nix`, disks and boot drivers in
 `system/shed-hardware.nix`. The user environment is the headless profile,
-`home/tty.nix`, plus the SSH client config in `home/ssh.nix`.
+`home/tty.nix`, plus the SSH client config in `home/ssh.nix` and `agy` in
+`home/antigravity.nix`.
 
 ## Working on it
 
@@ -16,7 +17,16 @@ mosh shed -- zellij attach -c work    # same, over a flaky connection
 ```
 
 The `work` session is started at boot by the `zellij-work` user service, so it's
-there even if nobody has logged in. Open one zellij tab per Claude session.
+there even if nobody has logged in. Open one zellij tab per Claude session:
+Ctrl+t n opens a tab, Ctrl+t r renames it. Then, in the project directory:
+
+```bash
+claude             # work account
+claude-personal    # personal account, needs the vault unlocked (see below)
+```
+
+`codex`, `ant` and `agy` (`antigravity-personal`) come in the same pairs, and so
+do `rbw` and `rbwp`. `fj` is personal only. Each needs its own login once.
 
 Detach with Ctrl+o d. On shed Ctrl+q detaches too, instead of ending the session
 and everything in it.

@@ -198,6 +198,7 @@ home/
   scripts.nix             scripts installed to ~/.local/bin
   services.nix            systemd user services and timers
   personal-vault.nix      unlock-personal / lock-personal
+  personal-wrappers.nix   claude-personal, codex-personal, fj, ...
   _require-vault.nix      guard for commands that need ~/Personal
   shell/                  fish (primary), bash, zsh, starship, atuin, direnv, navi
                           _aliases.nix is shared by the three shells
