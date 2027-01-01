@@ -43,8 +43,7 @@ read that. A touch lets you walk around; after two minutes the tour goes on.
 Nothing can be done to an agent from there.
 
 greetd starts it again when it ends. `journalctl -t shed-wall` says why it did.
-A rebuild leaves the running screen alone. To get a new version on it:
-`sudo systemctl restart greetd`.
+A deploy that changes the game or anything else the screen runs on restarts it.
 Ctrl+Alt+F2 gives a local login if you need one.
 
 To see the offices of the other machines on it, connect them once: start

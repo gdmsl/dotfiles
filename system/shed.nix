@@ -89,6 +89,10 @@ in
     command = "${pkgs.systemd}/bin/systemd-cat -t shed-wall ${pkgs.cage}/bin/cage -s -- ${wall}";
     user = "gdmsl";
   };
+  # The command above contains the store path of the game, so a new version
+  # changes this unit. NixOS would still leave it running, because on a desktop a
+  # restart ends the session of whoever is logged in. Here it only runs the wall.
+  systemd.services.greetd.restartIfChanged = lib.mkForce true;
 
   # ── Power ───────────────────────────────────────────────────────────────
   # Folded into tablet mode some Yogas report the lid as closed, so the lid
