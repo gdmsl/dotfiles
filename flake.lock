@@ -106,6 +106,27 @@
         "type": "github"
       }
     },
+    "deskfolk": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798844087,
+        "narHash": "sha256-FZinz5WuGUhFL2hQrx01dlJZhQe+v6hoJkWvwGs/MOk=",
+        "ref": "main",
+        "rev": "94cad1fd184df9916814c8df81ad210e0778411c",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://forgejo@vestara:2222/gdmsl/deskfolk-love.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://forgejo@vestara:2222/gdmsl/deskfolk-love.git"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -481,6 +502,7 @@
         "bimbumbam": "bimbumbam",
         "ciel": "ciel",
         "deploy-rs": "deploy-rs",
+        "deskfolk": "deskfolk",
         "disko": "disko",
         "home-manager": "home-manager",
         "hub": "hub",

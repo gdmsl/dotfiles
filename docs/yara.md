@@ -53,7 +53,7 @@ separate from `claude`, `codex`, `ant`, `agy` and the normal Firefox.
 ## After a fresh install
 
 Things that need doing once, by hand. The rebuild itself needs SSH access to the
-homelab Forgejo for the `hub` and `ciel` inputs.
+homelab Forgejo for the `hub`, `ciel` and `deskfolk` inputs.
 
 **The Aptos font** isn't redistributable, so Nix can't fetch it. Put the zip in
 `third-party/` (see [its README](../third-party/README.md)) and add it to the

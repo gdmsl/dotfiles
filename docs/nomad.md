@@ -91,7 +91,7 @@ lost.** Back them up first.
 
 Do this from another machine, such as yara, in `~/dotfiles`. It needs the Aptos
 zip in the store ([third-party](../third-party/README.md)) and SSH access to the
-homelab Forgejo for the `hub` input.
+homelab Forgejo for the `hub` and `deskfolk` inputs.
 
 Order matters here. Steps 4 and 5 are the ones that cause trouble if skipped.
 

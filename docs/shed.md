@@ -2,7 +2,7 @@
 
 A ThinkBook 14s Yoga that stays on around the clock and runs Claude Code
 sessions in zellij. You work on it over SSH; its touchscreen, folded into tablet
-mode and hung on the wall, shows the sessions but takes no input.
+mode and hung on the wall, shows who is at work.
 
 Host config is in `system/shed.nix`, disks and boot drivers in
 `system/shed-hardware.nix`. The user environment is the headless profile,
@@ -35,10 +35,28 @@ in `claude-personal` and `antigravity-personal`, pick "Personal" once with
 Detach with Ctrl+o d. On shed Ctrl+q detaches too, instead of ending the session
 and everything in it.
 
-The wall screen is `zellij watch work` in a full-screen terminal: it follows the
-active tab and ignores the keyboard and touch. After a boot it stays blank until
-someone attaches for the first time.
+## The wall screen
+
+It runs `deskfolk --overview`: a silent tour of the office, with an agent for
+every Claude Code and Codex session, and what they write. Anyone in the room can
+read that. A touch lets you walk around; after two minutes the tour goes on.
+Nothing can be done to an agent from there.
+
+greetd starts it again when it ends. `journalctl -t shed-wall` says why it did.
+A rebuild leaves the running screen alone. To get a new version on it:
+`sudo systemctl restart greetd`.
 Ctrl+Alt+F2 gives a local login if you need one.
+
+To see the offices of the other machines on it, connect them once: start
+`deskfolk` on yara, then Esc, Shared world, Connect another machine, shed. Each
+shows the others only its building, its people and the last part of folder names,
+unless you allow more there. shed's side is on the command line:
+
+```bash
+deskfolk-node members                 # the machines it knows, and their rights here
+deskfolk-node right yara 2            # lets yara also read what shed's agents write
+systemctl --user status deskfolk-node
+```
 
 ## Installing
 
@@ -59,7 +77,9 @@ Ctrl+Alt+F2 gives a local login if you need one.
    third-party/add-to-store.sh 'third-party/Microsoft Aptos Fonts.zip' aptos-fonts.zip
    ```
 
-5. Apply the config and reboot:
+5. Apply the config and reboot. This fetches the `deskfolk` input from the
+   homelab Forgejo, so the machine needs access to it. Without it, use
+   `make deploy` from a machine that has it:
 
    ```bash
    sudo nixos-rebuild boot --flake ~/dotfiles#shed

@@ -88,6 +88,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # deskfolk: a game that shows coding agents as people in an office; set up
+    # in home/deskfolk.nix for every NixOS host. Private on the homelab Forgejo
+    # like hub. Follows main, which only receives releases.
+    deskfolk = {
+      url = "git+ssh://forgejo@vestara:2222/gdmsl/deskfolk-love.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -140,7 +148,10 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 backupFileExtension = "hm-backup";
-                users.gdmsl = home;
+                users.gdmsl.imports = [
+                  home
+                  ./home/deskfolk.nix
+                ];
               };
             }
           ];

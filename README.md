@@ -50,8 +50,9 @@ SSH keys and host entries are covered in [`docs/ssh.md`](docs/ssh.md).
 
 Clone to `~/dotfiles`. navi, hub and `nomad-mount` look for the checkout there.
 
-`yara`, `nomad` and `gdmsl` use the `hub` input, and `yara` also uses `ciel`.
-Both are private repos on the homelab Forgejo, so building those needs SSH
+`yara`, `nomad` and `gdmsl` use the `hub` input, `yara` also uses `ciel`, and
+`yara`, `nomad` and `shed` use `deskfolk`.
+All three are private repos on the homelab Forgejo, so building those needs SSH
 access to it.
 
 ### On NixOS
