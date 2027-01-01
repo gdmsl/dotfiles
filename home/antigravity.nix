@@ -31,7 +31,8 @@ in
         ${requireVault "antigravity-personal"}
         dir="$HOME/Personal/.gemini"
         # bwrap needs both paths to exist before binding one over the other.
-        mkdir -p "$dir" "$HOME/.gemini"
+        mkdir -p "$dir/antigravity-cli/themes" "$HOME/.gemini"
+        ln -sfn ${../raw/themes/antigravity-personal.json} "$dir/antigravity-cli/themes/personal.json"
         exec ${pkgs.bubblewrap}/bin/bwrap \
           --dev-bind / / \
           --bind "$dir" "$HOME/.gemini" \

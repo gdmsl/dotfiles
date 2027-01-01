@@ -28,6 +28,10 @@ claude-personal    # personal account, needs the vault unlocked (see below)
 `codex`, `ant` and `agy` (`antigravity-personal`) come in the same pairs, and so
 do `rbw` and `rbwp`. `fj` is personal only. Each needs its own login once.
 
+The personal agents are purple. `codex-personal` tints the terminal by itself;
+in `claude-personal` and `antigravity-personal`, pick "Personal" once with
+`/theme`.
+
 Detach with Ctrl+o d. On shed Ctrl+q detaches too, instead of ending the session
 and everything in it.
 

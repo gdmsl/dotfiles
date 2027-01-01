@@ -1,0 +1,7 @@
+{
+  "name": "Personal",
+  "base": "terminal",
+  "colors": {
+    "accent": "#bd93f9"
+  }
+}

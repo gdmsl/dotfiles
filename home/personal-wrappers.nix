@@ -14,6 +14,10 @@ in
     # config inside ~/Personal. Bare command is the work account, `-personal` is
     # the personal one; they share no credentials or history and can run side by
     # side. Each needs its own login once.
+    #
+    # The personal ones are purple, to tell them apart. Claude and Antigravity
+    # get a theme called "Personal", to pick once with /theme. Codex can't
+    # recolor its interface, so its wrapper tints the terminal background.
 
     # These read their config directory from an environment variable, so
     # redirecting them is a one-liner.
@@ -25,7 +29,8 @@ in
         export CLAUDE_CONFIG_DIR="$HOME/Personal/.claude"
         # Separate mempalace store; its MCP server inherits this from claude.
         export MEMPALACE_PALACE_PATH="$HOME/Personal/.mempalace/palace"
-        mkdir -p "$CLAUDE_CONFIG_DIR" "$MEMPALACE_PALACE_PATH"
+        mkdir -p "$CLAUDE_CONFIG_DIR/themes" "$MEMPALACE_PALACE_PATH"
+        ln -sfn ${../raw/themes/claude-personal.json} "$CLAUDE_CONFIG_DIR/themes/personal.json"
         exec ${pkgs.claude-code}/bin/claude "$@"
       '';
     };
@@ -37,7 +42,16 @@ in
         ${requireVault "codex-personal"}
         export CODEX_HOME="$HOME/Personal/.codex"
         mkdir -p "$CODEX_HOME"
-        exec ${pkgs.codex}/bin/codex "$@"
+        # Not exec: the shell has to outlive codex to reset the background, to
+        # the terminal's default. Zellij applies both codes to this pane only.
+        if [ -t 1 ]; then
+          trap 'printf "\033]111\033\\"' EXIT
+          trap : INT
+          trap 'exit 129' HUP
+          trap 'exit 143' TERM
+          printf '\033]11;#2a1f33\033\\'
+        fi
+        ${pkgs.codex}/bin/codex "$@"
       '';
     };
 

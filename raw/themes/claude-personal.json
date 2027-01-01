@@ -1,0 +1,8 @@
+{
+  "name": "Personal",
+  "base": "dark",
+  "overrides": {
+    "claude": "#bd93f9",
+    "promptBorder": "#bd93f9"
+  }
+}
