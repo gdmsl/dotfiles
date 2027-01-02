@@ -88,6 +88,16 @@
   programs.mtr.enable = true; # traceroute + ping per hop (try: mtr 1.1.1.1)
   programs.bandwhich.enable = true; # live bandwidth per process / connection
 
+  # ── DNS ─────────────────────────────────────────────────────────────────
+  # Keeps DNS servers per interface, so each VPN answers for its own domains.
+  # With plain resolvconf, Tailscale and NetBird both claim all of
+  # /etc/resolv.conf, and whichever wrote last (after a wake or a Wi-Fi change)
+  # cuts off the other's names.
+  services.resolved = {
+    enable = true;
+    settings.Resolve.MulticastDNS = false; # Avahi does mDNS, see Printing
+  };
+
   # ── Tailscale (mesh VPN to homelab) ─────────────────────────────────────
   services.tailscale.enable = true;
   # Strict reverse path filtering drops return packets from Tailscale.
