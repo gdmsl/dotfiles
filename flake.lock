@@ -113,11 +113,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798850672,
-        "narHash": "sha256-bQL8o8FB/5lsVYsGbLBiWgD7lyD5ighhVdIK3tH5FEM=",
+        "lastModified": 1798879820,
+        "narHash": "sha256-IB3/crlehTwGfpFAR11S5SGSIFsrZChU/GGIuFbrcmo=",
         "ref": "main",
-        "rev": "053c9a377fbd88282be17b45908330693252f169",
-        "revCount": 4,
+        "rev": "770c7cf5c91b53d183d29a90b94ed9ccb8ef3ccf",
+        "revCount": 5,
         "type": "git",
         "url": "ssh://forgejo@vestara:2222/gdmsl/deskfolk-love.git"
       },
